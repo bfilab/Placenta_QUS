@@ -25,6 +25,11 @@ function qus_processing(in_fid,qus_frames)
 close all; clc;
 
 [save_folder,~,~] = fileparts(in_fid);  % the results in the same folder as the RF data
+if isempty(save_folder)
+    % Assume data should be saved in current working directory
+    save_folder = cd;
+end
+
 
 % in_fid = 'RTG_4_808_2020-05-28-10-49-53_RF_Data.mat';
 % in_fid = 'RTG_4_808_2020-05-30-10-19-54_RF_Data.mat';
