@@ -59,7 +59,8 @@ end
 % read the header and discard most of it for now
 header = fread(fid,40,'uint8');
 % extract the number of frames within the binary file
-num_frames = header(5);
+%num_frames = header(5);
+num_frames = 1;
 
 % create a vector of logicals to remove header information from scanned
 % in data, there is a frame header of 56 bytes for each frame and a 32

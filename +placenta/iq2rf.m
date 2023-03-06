@@ -1,4 +1,4 @@
-function iq2rf()
+function [save_fid] = iq2rf()
 % Generates RF data from IQ and XML files. This function does the IQ to RF
 % remixing for all .bmode/.xml files in the current working directory
 
@@ -19,6 +19,6 @@ for b_idx=1:length(all_bmode)
     del_mm = params.depth_offset; % store separately, just because 
 
     % Save the data to a .mat file
-    save_fid = sprintf('.\\%s_RF_Data',this_file);
+    save_fid = sprintf('%s_RF_Data',this_file);
     save(save_fid,'rf_data','fs','del_mm','params','sysParam','-v7.3','-nocompression');
 end
