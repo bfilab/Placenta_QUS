@@ -67,7 +67,7 @@ addpath(genpath(toolbox_path));
 %% 2. Inputs
 
 % Set the folder containing all of the calibration datasets
-ref_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Placenta_QUS original upload\BSC Toolbox\Calibration_Data';
+ref_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\Calibration_Data';
 
 % Get a list of the reference datasets
 [ref_data_list, ref_data_header] = placenta.get_reference_data_list(ref_dir);
