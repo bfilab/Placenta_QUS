@@ -544,12 +544,12 @@ for f_idx=1:length(qus_frames)
 
     end
     
-    save_results_str = sprintf('%s\\%s',save_folder,qus_save_str);
+    save_results_str = sprintf('%s%s.mat',save_folder,qus_save_str);
     save(save_results_str,'result','params','fit_freq', ...
     'min_bw','max_bw','all_roi','all_roi_idx','do_adaptive_bw', ...
     'adaptive_bw_thresh','-v7.3');
     
-        save_fig_str = sprintf('%s\\all_param_maps_corrected',save_folder);
+        save_fig_str = sprintf('%sall_param_maps_corrected',save_folder);
         saveas(gcf,save_fig_str,'fig');
 
     

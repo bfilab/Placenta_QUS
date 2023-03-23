@@ -4,46 +4,56 @@
 
 %Runtime variables
 frame = 1;
-ProcessIQ = true;
+ProcessIQ = false;
 Segment = false;
 ProcessQUS = false;
-Compile = false;
+Compile = true;
 
 %Go to folder where IQ data is
 data_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
-animal = ["RTG13"];
-day = [14];
+animal = [11,34];
+day = [14,16,18];
 animals = length(animal);
 days = length(day);
-placentas = 6;
+placentas = [1:6];
 
 %Initialize cell arrays
 %fid_cell_array = cell(animals*days*placentas,1);
 %id_cell_array = cell(animals*days*placentas,1);
 date_str = datestr(datetime,'yyyy-mm-dd');
-qus_fid = ['qus_results_',date_str,'.mat'];
+%qus_fid = ['qus_results_',date_str,'.mat'];
+qus_fid = ['qus_results_2023-03-22.mat'];
 
 %Counter for number of id's
 count = 0
 
 for a = 1:animals
-    animal_dir = strcat(data_dir,"\",animal(a));
+    animal_dir = strcat(data_dir,"\RTG",num2str(animal(a)));
     cd(animal_dir);
     
     for d = 1:days
         day_dir = strcat(animal_dir,"\GD",num2str(day(d)));
-        cd(day_dir)
         
-        for p = 1:placentas
+        if ~exist(day_dir,'dir')
+            continue
+        else
+            cd(day_dir);
+        end
+        
+        for p = placentas
             placenta_dir = strcat(day_dir,"\P",num2str(p)) ;
             
             if ~exist(placenta_dir,'dir')
+                %Skip this directory if it doesn't exist
                 continue
             else
+                %Go to the directory if it does
+                cd(placenta_dir)
+                
                 %Count and ID the sample
                 count = count + 1
-                id = strcat(animal(a),num2str(p),"_",num2str(day(d)),...
-                    "_",num2str(frame))
+                id = strcat("RTG",num2str(animal(a)),num2str(p),"_",...
+                    num2str(day(d)),"_",num2str(frame))
                 fid = strcat(id,'_RF.mat')
                 
                 if ProcessIQ
@@ -51,7 +61,7 @@ for a = 1:animals
                     placenta.iq2rf(id);
                 end
                 
-                if Segmentation
+                if Segment
                     %Segment frame 1
                     placenta.segment_placenta_frames(fid,frame);
                 end
@@ -71,6 +81,7 @@ end
 
 %Compile the results
 if Compile
+    cd(data_dir)
     placenta.compile_qus_results(qus_fid,fid_cell_array,id_cell_array);
 end
 %Save cell arrays?
