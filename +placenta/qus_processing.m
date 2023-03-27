@@ -59,7 +59,7 @@ qus_save_str = sprintf('qus_results_%s',date_str);
 % edit this as needed.
 % toolbox_path = ['C:\Users\tlye\OneDrive - Riverside Research\',...
 %     'Documents\MATLAB\BSC Toolbox'];
-toolbox_path = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
+toolbox_path = 'E:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 % toolbox_path = 'C:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 
 addpath(genpath(toolbox_path));
@@ -67,7 +67,7 @@ addpath(genpath(toolbox_path));
 %% 2. Inputs
 
 % Set the folder containing all of the calibration datasets
-ref_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\Calibration_Data';
+ref_dir = 'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placenta\Calibration_Data';
 
 % Get a list of the reference datasets
 [ref_data_list, ref_data_header] = placenta.get_reference_data_list(ref_dir);
@@ -107,7 +107,7 @@ clear roi
 % 1mm is approximately 10 wavelengths and 10 A-lines
 roi.len_x = 1.75e-3;
 roi.len_y = 1;
-roi.len_z = 1.75e-3;
+roi.len_z = 1.0e-3;
 
 % Note: roi.len y is actually just the interval between planes
 %       (since we are processing only one plane for this example)
@@ -155,8 +155,8 @@ roi.end_x = lateral_vec(end)/1000;
 % Padding value for FFT
 N_fft = 2048;
 % Bandwidth parameters (Hz)
-min_bw = 8e6;
-max_bw = 17e6;
+min_bw = 9e6;
+max_bw = 29e6;
 
 %% 5. Reference and Compensation Parameters
 % This section loads the structs holding the reference acoustical
@@ -224,7 +224,9 @@ params = {'HK Structure Param',...
 % dataset
 samp_surf_seg = samp_data.seg_struct(qus_frames).surf_roi.Position;
 samp_surf = min(samp_surf_seg(:,2)); % least distance from transducer to sample surface
-ref_fname = placenta.select_ref_data(ref_data_list,samp_data.sysParam,calib_phantom,samp_surf);
+force_samp_surf = 9; % Set the sample surface to 9mm to surface calibration data where surface is at 8mm
+ref_fname = placenta.select_ref_data(ref_data_list,samp_data.sysParam,calib_phantom,force_samp_surf);
+
 
 % Set the start of the processing region to the sample surface location
 roi.init_z = samp_surf/1000; % needs to be in [m]
@@ -544,12 +546,12 @@ for f_idx=1:length(qus_frames)
 
     end
     
-    save_results_str = sprintf('%s%s.mat',save_folder,qus_save_str);
+    save_results_str = sprintf('%s\\%s',save_folder,qus_save_str);
     save(save_results_str,'result','params','fit_freq', ...
     'min_bw','max_bw','all_roi','all_roi_idx','do_adaptive_bw', ...
     'adaptive_bw_thresh','-v7.3');
     
-        save_fig_str = sprintf('%sall_param_maps_corrected',save_folder);
+        save_fig_str = sprintf('%s\\all_param_maps_corrected',save_folder);
         saveas(gcf,save_fig_str,'fig');
 
     

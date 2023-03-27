@@ -101,7 +101,7 @@ clear roi
 % 1mm is approximately 10 wavelengths and 10 A-lines
 roi.len_x = 1.75e-3;
 roi.len_y = 1;
-roi.len_z = 1.75e-3;
+roi.len_z = 1e-3;
 
 % Note: roi.len y is actually just the interval between planes
 %       (since we are processing only one plane for this example)
@@ -149,8 +149,8 @@ roi.end_x = 12.5e-3;
 % Padding value for FFT
 N_fft = 2048;
 % Bandwidth parameters (Hz)
-min_bw = 8e6;
-max_bw = 17e6;
+min_bw = 9e6;
+max_bw = 29e6;
 
 %% 5. Reference and Compensation Parameters
 % This section loads the structs holding the reference acoustical
@@ -283,7 +283,7 @@ samp.seg_struct = samp.seg_struct(this_qus_frame);
 % Convert to struct compatible with this QUS code
 samp = placenta.convert_to_qus_struct(samp);
 
-close all; 
+% close all; 
 
 % Plot the B-mode image that will be used for ROI selection
 bmode_fig = figure(1); clf;
@@ -444,7 +444,7 @@ while true
                 sub_f = samp.f(tf1:tf2);
                 sub_est_bsc = samp.sub_vol.est_bsc_db(tf1:tf2);
 
-                gs_fig = figure(860); clf;
+                gs_fig = figure(860+01); clf;
                 plot(sub_f./1e6,sub_est_bsc,'k','LineWidth',2);
                 hold on;
                 plot(sub_f./1e6,gauss_fit,':r','LineWidth',2);
@@ -455,7 +455,7 @@ while true
                 xlim([sub_f(1)-0.2e6, sub_f(end)+0.2e6]./1e6)
 
                 lin_fit = sub_f/1e6.*SS + I0;
-                lin_fig = figure(861); clf;
+                lin_fig = figure(861+10); clf;
                 plot(sub_f./1e6,sub_est_bsc,'k','LineWidth',2);
                 hold on;
                 plot(sub_f./1e6,lin_fit,':r','LineWidth',2);
@@ -491,7 +491,7 @@ while true
                 a = 1;
                 
 %                 % Plot the histogram with the pdf fits
-                    hist_fig = figure(900); clf;
+                    hist_fig = figure(900+10); clf;
                     env_hist = histogram(samp.env_sub_vol(:),'NumBins',70,'Normalization','probability');
                     [hk_x,hk_y] = plotHomodynedK(hk_scat_clust_param,s,omega,env_hist);
                     [nak_x,nak_y] = plotNakagami(nak_fit,env_hist);
