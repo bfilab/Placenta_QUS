@@ -1,4 +1,4 @@
-% function plot_bmode_qus_overlay(in_fid,frame_num,qus_params_to_plot)
+ function plot_bmode_qus_overlay(day, qus_results_fid)
 % Plot the B-mode image with QUS parameter color overlay. The parameter
 % map covers only the placenta
 %
@@ -23,14 +23,13 @@ mkdir(copy_dir);
 
 % in_fid = 'RTG_5_808_2020-06-01-11-15-02_RF_Data.mat';
 % in_fid = 'RTG_4_808_2020-05-28-10-49-53_RF_Data.mat';
+%day = 18
 
-day = 18;
-
-in_fid = dir('*RF_Data.mat');
+in_fid = dir('*RF.mat');
 in_fid = in_fid(1).name;
 
-qus_results_fid = '.\qus_results_2023-01-12.mat';
-frame_num = 50;
+%qus_results_fid = '.\qus_results_2023-03-22.mat';
+frame_num = 1;
 
 cd(top_dir); % move to the main folder
 
@@ -245,7 +244,7 @@ qus_row_count = qus_row_count + 1;
 qus_result_cell(qus_row_count,:) = this_qus_cell;
 
 all_res_table.Day = ones(size(all_res_table,1),1)*day;
-
+ end
 % save('.\qus_results_stats_2023-1-13','qus_mean','qus_std','qus_roi_N','qus_roi_zero', ...
 %     'qus_params_to_plot','all_res_table');
 
