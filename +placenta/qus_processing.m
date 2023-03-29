@@ -1,4 +1,4 @@
-function qus_processing(in_fid,qus_frames)
+function qus_processing(in_fid,qus_frames,qus_save_str)
 % % QUS processing of RF echo data acquired at Tulane using Vevo 2100
 % The basis of this code is Process_SUNY_GE_Data. However, this version
 % does not perform batch processing starting at a top-level folder. I can't
@@ -49,8 +49,8 @@ adaptive_bw_thresh = 6; % -dB threshold for selecting adaptive bandwidth
 calib_phantom = 18; % 15 or 18 (15 has artifacts, best not to use for now)
 
 % Default file name for QUS results contains the processing date
-date_str = datestr(datetime,'yyyy-mm-dd');
-qus_save_str = sprintf('qus_results_%s',date_str);
+%date_str = datestr(datetime,'yyyy-mm-dd');
+%qus_save_str = sprintf('qus_results_%s',date_str);
 
 % cd('D:\GE_Data_for_Processing');
 % cd('E:\Documents\SUNY_LN\GE_Data_for_Processing');
@@ -59,7 +59,8 @@ qus_save_str = sprintf('qus_results_%s',date_str);
 % edit this as needed.
 % toolbox_path = ['C:\Users\tlye\OneDrive - Riverside Research\',...
 %     'Documents\MATLAB\BSC Toolbox'];
-toolbox_path = 'E:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
+toolbox_path = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
+%toolbox_path = 'E:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 % toolbox_path = 'C:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 
 addpath(genpath(toolbox_path));
@@ -67,7 +68,8 @@ addpath(genpath(toolbox_path));
 %% 2. Inputs
 
 % Set the folder containing all of the calibration datasets
-ref_dir = 'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placenta\Calibration_Data';
+%ref_dir = 'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placenta\Calibration_Data';
+ref_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\Calibration_Data'
 
 % Get a list of the reference datasets
 [ref_data_list, ref_data_header] = placenta.get_reference_data_list(ref_dir);
@@ -546,12 +548,14 @@ for f_idx=1:length(qus_frames)
 
     end
     
-    save_results_str = sprintf('%s\\%s',save_folder,qus_save_str);
+    %save_results_str = sprintf('%s\\%s',save_folder,qus_save_str);
+    save_results_str = qus_save_str;
     save(save_results_str,'result','params','fit_freq', ...
     'min_bw','max_bw','all_roi','all_roi_idx','do_adaptive_bw', ...
     'adaptive_bw_thresh','-v7.3');
     
-        save_fig_str = sprintf('%s\\all_param_maps_corrected',save_folder);
+        %save_fig_str = sprintf('%s\\all_param_maps_corrected',save_folder);
+        save_fig_str = 'all_param_maps_corrected'
         saveas(gcf,save_fig_str,'fig');
 
     
