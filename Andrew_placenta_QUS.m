@@ -6,24 +6,24 @@
 frame = 1;
 ProcessIQ = false;
 Segment = false;
-ProcessQUS = true;
-OverlayQUS = true;
-Compile = false;
+ProcessQUS = false;
+OverlayQUS = false;
+Compile = true;
 
 %Go to folder where IQ data is
 data_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
-animal = [36];
-day = [14];
+animal = [11,34,36,37];
+day = [14,18];
 animals = length(animal);
 days = length(day);
-placentas = [3:6];
+placentas = [1:6];
 
 %Initialize cell arrays
 %fid_cell_array = cell(animals*days*placentas,1);
 %id_cell_array = cell(animals*days*placentas,1);
 date_str = datestr(datetime,'yyyy-mm-dd');
-qus_fid = ['qus_results_',date_str,'.mat'];
-%qus_fid = ['qus_results_2023-03-22.mat'];
+%qus_fid = ['qus_results_',date_str,'.mat'];
+qus_fid = ['qus_results_2023-03-27.mat'];
 
 %Counter for number of id's
 count = 0
@@ -69,7 +69,7 @@ for a = 1:animals
                 
                 if ProcessQUS
                     %Run the QUS
-                    placenta.qus_processing(fid,frame);
+                    placenta.qus_processing(fid,frame,qus_fid);
                     
                 end
                 
@@ -87,6 +87,6 @@ end
 %Compile the results
 if Compile
     cd(data_dir)
-    placenta.compile_qus_results(qus_fid,fid_cell_array,id_cell_array);
+    placenta.compile_qus_results(qus_fid,fid_cell_array,id_cell_array,frame);
 end
 %Save cell arrays?
