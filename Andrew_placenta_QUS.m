@@ -12,7 +12,7 @@ Compile = true;
 
 %Go to folder where IQ data is
 data_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
-animal = [11,34,36,37];
+animal = [36,37,43,34,44];
 day = [14,18];
 animals = length(animal);
 days = length(day);
@@ -23,7 +23,9 @@ placentas = [1:6];
 %id_cell_array = cell(animals*days*placentas,1);
 date_str = datestr(datetime,'yyyy-mm-dd');
 %qus_fid = ['qus_results_',date_str,'.mat'];
-qus_fid = ['qus_results_2023-03-27.mat'];
+%2023-05-08
+%2023-03-27
+qus_fid = ["qus_results_2023-03-27.mat","qus_results_2023-05-08.mat"];
 
 %Counter for number of id's
 count = 0

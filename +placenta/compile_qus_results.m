@@ -28,15 +28,20 @@ fid_cell_array = {'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placent
 % Note: this will overwrite any .csv with the same name!
 % Include the full folder path if it should not be written to the current
 % working directory
-csv_save_fid = '2023-3-28.csv';
+csv_save_fid = '2023-5-24.csv';
 
 % Loop over all the datasets and combine the QUS results into a single
 % table
 full_res_table = table;
 
 for f_idx=1:length(fid_cell_array)
-    this_res_table = placenta.get_qus_results(fid_cell_array{f_idx},qus_fid,qus_frame,id_cell_array{f_idx});
+    try 
+        this_res_table = placenta.get_qus_results(fid_cell_array{f_idx},qus_fid(1),qus_frame,id_cell_array{f_idx});
 
+    catch
+        this_res_table = placenta.get_qus_results(fid_cell_array{f_idx},qus_fid(2),qus_frame,id_cell_array{f_idx});
+        
+    end
     full_res_table = [full_res_table; this_res_table];
 end
 
