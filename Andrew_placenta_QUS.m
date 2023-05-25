@@ -12,7 +12,7 @@ Compile = true;
 
 %Go to folder where IQ data is
 data_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
-animal = [36,37,43,34,44];
+animal = [11,36,37,43,34,44];
 day = [14,18];
 animals = length(animal);
 days = length(day);
