@@ -6,14 +6,14 @@
 frame = 1;
 ProcessIQ = false;
 Segment = false;
-ProcessQUS = false;
-OverlayQUS = false;
-Compile = true;
+ProcessQUS = true;
+OverlayQUS = true;
+Compile = false;
 
 %Go to folder where IQ data is
 data_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
-animal = [11,36,37,43,34,44];
-day = [14,18];
+animal = [36,37];
+day = [16];
 animals = length(animal);
 days = length(day);
 placentas = [1:6];
@@ -22,10 +22,10 @@ placentas = [1:6];
 %fid_cell_array = cell(animals*days*placentas,1);
 %id_cell_array = cell(animals*days*placentas,1);
 date_str = datestr(datetime,'yyyy-mm-dd');
-%qus_fid = ['qus_results_',date_str,'.mat'];
+qus_fid = ['qus_results_',date_str,'.mat'];
 %2023-05-08
 %2023-03-27
-qus_fid = ["qus_results_2023-03-27.mat","qus_results_2023-05-08.mat"];
+%qus_fid = ["qus_results_2023-03-27.mat","qus_results_2023-05-08.mat"];
 
 %Counter for number of id's
 count = 0
