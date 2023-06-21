@@ -3,11 +3,16 @@
 %Matrix of parameter names
 
 
-data_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
-gif_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model\GIFs';
+data_dir = 'C:\Users\acm4005\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
+gif_dir = ['C:\Users\acm4005\Box\WCM_Tulane_Shared_Folder\Preeclampsia '...
+    'Model\GIFs\With Lines'];
 
-for parameter = ...%{'HK-alpha'} 
-    {'HK-k','Naka-m','log10(Naka-Omega)','SS','I0','MBF','ESD','EAC'}
+if ~exist(gif_dir)
+    mkdir(gif_dir);
+end
+
+for parameter = {'HK-alpha'...
+    'HK-k','Naka-m','log10(Naka-Omega)','SS','I0','MBF','ESD','EAC'}
         
     
     %Extract parameter name as a string
@@ -26,7 +31,7 @@ for parameter = ...%{'HK-alpha'}
                     num2str(day));
                 image_dir = strcat(data_dir,'\RTG',num2str(animal),...
                     '\GD',num2str(day),'\P',num2str(placenta),...
-                    '\Bmode_with_QUS_Overlay');
+                    '\Line_Bmode_with_QUS_Overlay');
                 
                 if ~exist(image_dir,'dir')
                     continue

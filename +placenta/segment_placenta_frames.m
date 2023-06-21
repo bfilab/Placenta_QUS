@@ -1,4 +1,4 @@
-function [seg_struct] = segment_placenta_frames(in_fid,seg_frames)
+function [seg_struct] = segment_placenta_frames(in_fid,seg_frames,seg_in)
 % Manual segmentation of mouse/rat placenta frames
 % Two segmentations are done:
 %   1) contour of the placenta

@@ -15,10 +15,21 @@
 
 clc; close all;
 
+%%ADDED BY ANDREW
+%Boolean to indicate whether to add lines to images to indicate the bounds
+%of the included data around the transducer focus
+AddLines = false; 
+
 top_dir = cd;
 
-copy_dir = [cd,'\Bmode_with_QUS_Overlay'];
+if AddLines
+    copy_dir = [cd,'\Line_Bmode_with_QUS_Overlay'];
+else
+    copy_dir = [cd,'\Bmode_with_QUS_Overlay'];
+end
 mkdir(copy_dir);
+
+
 
 
 % in_fid = 'RTG_5_808_2020-06-01-11-15-02_RF_Data.mat';
@@ -26,6 +37,7 @@ mkdir(copy_dir);
 %day = 18
 
 in_fid = dir('*RF.mat');
+in_fid = dir('LZ250_15umPhantom_8mmSurf_13mmTx_RF_Data.mat');
 in_fid = in_fid(1).name;
 
 %qus_results_fid = '.\qus_results_2023-03-22.mat';
@@ -85,8 +97,21 @@ roi_poly = seg_struct(frame_num).p_roi.Position;
 % segmentation points from [mm] to [m]
 roi_poly = roi_poly./1000;
 
+
+%%ADDED BY ANDREW
+%Iterate through different QUS fids until the right one is found.
+for q = 1:length(qus_results_fid)      
+    try 
+        load(qus_results_fid(q));    
+    catch
+        continue;
+    end
+    disp(qus_results_fid(q));
+    break;
+end
+
 % Load the QUS results
-load(qus_results_fid);
+%load(qus_results_fid);
 
 %%
 % Find all the QUS processing ROIs whose (z,x) midpoint falls within
@@ -126,6 +151,16 @@ ylim([axial_vec(1),axial_vec(end)])
 hold on;
 placenta.plot_roi(gca,roi_poly*1000);
 set(gca,'FontSize',16);
+
+%%ADDED BY ANDREW
+%Add horizontal lines to indicate limits of inclusion
+if AddLines
+    plot(gca,[0, max(lateral_vec)], [12,12],'y','LineWidth',3);
+    plot(gca,[0, max(lateral_vec)], [13,13],'g','LineWidth',3);
+    plot(gca,[0, max(lateral_vec)], [14,14],'b','LineWidth',3);
+    plot(gca,[0, max(lateral_vec)], [15,15],'m','LineWidth',3);
+    plot(gca,[0, max(lateral_vec)], [16,16],'r','LineWidth',3);
+end
 
 save_str = sprintf('%s\\bmode_with_segmentation',copy_dir);
 saveas(gcf,save_str,'png');
@@ -195,6 +230,16 @@ for p_count=1:length(qus_params_to_plot)
     caxis(qus_clims{p_count});
 
     placenta.plot_roi(new_ax,roi_poly*1000);
+
+    %%ADDED BY ANDREW
+    %Add horizontal lines to indicate limits of inclusion
+    if AddLines
+        plot(gca,[0, max(lateral_vec)], [12,12],'y','LineWidth',3);
+        plot(gca,[0, max(lateral_vec)], [13,13],'g','LineWidth',3);
+        plot(gca,[0, max(lateral_vec)], [14,14],'b','LineWidth',3);
+        plot(gca,[0, max(lateral_vec)], [15,15],'m','LineWidth',3);
+        plot(gca,[0, max(lateral_vec)], [16,16],'r','LineWidth',3);
+    end
     
     new_ax.XLim = sub_ax.XLim;
     new_ax.YLim = sub_ax.YLim;

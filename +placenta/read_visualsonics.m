@@ -1,4 +1,4 @@
-function [RF_data axial lateral fs parameters, sysParam] = read_visualsonics(filename, c) 
+function [RF_data axial lateral fs parameters, sysParam] = read_visualsonics(filename, c, num_frames) 
 % Read IQ data from Visualsonics, and reconstruct RF from IQ data
 % By Aiguo Han, Dec 22, 2014
 % Modified 9.10.2015 for the numPoints issue (N/8 = Z)
@@ -60,7 +60,7 @@ end
 header = fread(fid,40,'uint8');
 % extract the number of frames within the binary file
 %num_frames = header(5);
-num_frames = 1;
+%num_frames = 1;
 
 % create a vector of logicals to remove header information from scanned
 % in data, there is a frame header of 56 bytes for each frame and a 32

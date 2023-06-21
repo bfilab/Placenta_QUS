@@ -53,7 +53,7 @@ qus_save_str = sprintf('qus_results_%s',date_str);
 % edit this as needed.
 % toolbox_path = ['C:\Users\tlye\OneDrive - Riverside Research\',...
 %     'Documents\MATLAB\BSC Toolbox'];
-toolbox_path = 'E:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
+toolbox_path = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
 % toolbox_path = 'C:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 
 addpath(genpath(toolbox_path));
@@ -61,7 +61,8 @@ addpath(genpath(toolbox_path));
 %% 2. Inputs
 
 % Set the folder containing all of the calibration datasets
-ref_dir = 'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placenta\Calibration_Data';
+%ref_dir = 'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placenta\Calibration_Data';
+ref_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\Calibration_Data';
 
 % Get a list of the reference datasets
 [ref_data_list, ref_data_header] = placenta.get_reference_data_list(ref_dir);
@@ -447,9 +448,10 @@ while true
                 gs_fig = figure(860+01); clf;
                 plot(sub_f./1e6,sub_est_bsc,'k','LineWidth',2);
                 hold on;
-                plot(sub_f./1e6,gauss_fit,':r','LineWidth',2);
+                plot(sub_f./1e6,gauss_fit,':c','LineWidth',2);
                 xlabel('Frequency (MHz)');
-                ylabel('W_{ROI}(f) (dB)');
+                ylabel('BSC (dB/(m\bulletsr)');
+                %ylabel('W_{ROI}(f) (dB)');
                 legend('Measured','Gaussian FF','Location','best');
                 set(gca,'FontSize',14)
                 xlim([sub_f(1)-0.2e6, sub_f(end)+0.2e6]./1e6)
@@ -494,12 +496,13 @@ while true
                     hist_fig = figure(900+10); clf;
                     env_hist = histogram(samp.env_sub_vol(:),'NumBins',70,'Normalization','probability');
                     [hk_x,hk_y] = plotHomodynedK(hk_scat_clust_param,s,omega,env_hist);
-                    [nak_x,nak_y] = plotNakagami(nak_fit,env_hist);
+                    %[nak_x,nak_y] = plotNakagami(nak_fit,env_hist);
                     hold on
                     plot(hk_x,hk_y,'--r','LineWidth',3);
                     hold on
-                    plot(nak_x,nak_y,'-.b','LineWidth',3);
-                    legend('Envelope Histogram','H-k Fit','Nakagami Fit');
+                    %plot(nak_x,nak_y,'-.b','LineWidth',3);
+                    legend('Envelope Histogram','H-k Fit');
+                    %legend('Envelope Histogram','H-k Fit','Nakagami Fit');
                     xlabel('Envelope Value (mV)')
                     ylabel('Probability');
                     set(gca,'FontSize',14);

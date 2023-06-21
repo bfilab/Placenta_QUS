@@ -1,4 +1,4 @@
-function [save_fid] = iq2rf(id)
+function [save_fid] = iq2rf(id,num_frames)
 % Generates RF data from IQ and XML files. This function does the IQ to RF
 % remixing for all .bmode/.xml files in the current working directory
 
@@ -14,7 +14,7 @@ for b_idx=1:length(all_bmode)
     this_file = str_tok{1};
 
     % Convert IQ to RF
-    [rf_data,~,~,fs,params,sysParam] = placenta.read_visualsonics(this_file,[]);
+    [rf_data,~,~,fs,params,sysParam] = placenta.read_visualsonics(this_file,[],num_frames);
     
     del_mm = params.depth_offset; % store separately, just because 
 

@@ -2,18 +2,20 @@
 %2/28/2023
 %Run QUS code to process placenta data
 
+clear all
+
 %Runtime variables
 frame = 1;
 ProcessIQ = false;
 Segment = false;
-ProcessQUS = true;
+ProcessQUS = false;
 OverlayQUS = true;
 Compile = false;
 
 %Go to folder where IQ data is
-data_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
-animal = [36,37];
-day = [16];
+data_dir = 'C:\Users\acm4005\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
+animal = [11,34,36,37,43,44];
+day = [14,16,18];
 animals = length(animal);
 days = length(day);
 placentas = [1:6];
@@ -22,10 +24,12 @@ placentas = [1:6];
 %fid_cell_array = cell(animals*days*placentas,1);
 %id_cell_array = cell(animals*days*placentas,1);
 date_str = datestr(datetime,'yyyy-mm-dd');
-qus_fid = ['qus_results_',date_str,'.mat'];
+%qus_fid = ["qus_results_2023-05-08.mat"];
+%qus_fid = ['qus_results_',date_str,'.mat'];
 %2023-05-08
 %2023-03-27
-%qus_fid = ["qus_results_2023-03-27.mat","qus_results_2023-05-08.mat"];
+qus_fid = ["qus_results_2023-03-27.mat","qus_results_2023-05-08.mat",...
+    "qus_results_2023-05-25.mat","qus_results_2023-05-30.mat"];
 
 %Counter for number of id's
 count = 0
@@ -61,12 +65,13 @@ for a = 1:animals
                 
                 if ProcessIQ
                     %Compile RF data and save name of .mat file
-                    placenta.iq2rf(id);
+                    placenta.iq2rf(id,1);
                 end
                 
                 if Segment
                     %Segment frame 1
                     placenta.segment_placenta_frames(fid,frame);
+                    %seg = placenta.segment_placenta_frames(fid,frame);
                 end
                 
                 if ProcessQUS
