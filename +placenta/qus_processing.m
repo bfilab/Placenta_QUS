@@ -302,7 +302,10 @@ for f_idx=1:length(qus_frames)
     % Attenuation
     % Assume it's 0.5 dB/MHz/cm, n=0, c=0
     load(fullfile(attn_dir_samp,attn_fname_samp));
-    samp.attn_params = attn_params_lung;
+    %samp.attn_params = attn_params_lung;
+    %Try using attenuatinon value for the phantom
+    load(fullfile(attn_dir_ref,'attn_params_15um.mat'));
+    samp.attn_params = attn_params_15;
 
     % Load detected surface of volume
     % load('samp_surf');
