@@ -53,7 +53,7 @@ qus_save_str = sprintf('qus_results_%s',date_str);
 % edit this as needed.
 % toolbox_path = ['C:\Users\tlye\OneDrive - Riverside Research\',...
 %     'Documents\MATLAB\BSC Toolbox'];
-toolbox_path = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
+toolbox_path = 'C:\Users\acm4005\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
 % toolbox_path = 'C:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 
 addpath(genpath(toolbox_path));
@@ -62,7 +62,7 @@ addpath(genpath(toolbox_path));
 
 % Set the folder containing all of the calibration datasets
 %ref_dir = 'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placenta\Calibration_Data';
-ref_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\Calibration_Data';
+ref_dir = 'C:\Users\acm4005\Box\WCM_Tulane_Shared_Folder\Phantom Data\Calibration_Data';
 
 % Get a list of the reference datasets
 [ref_data_list, ref_data_header] = placenta.get_reference_data_list(ref_dir);
@@ -132,12 +132,12 @@ roi.end_x = lateral_vec(end)/1000;
 % roi.init_x = [];
 % roi.end_z = [];
 
-roi.end_z = 20e-3; % beyond this point is likely to be low SNR. 
-
-roi.init_z = 11e-3;
-roi.end_z = 15e-3;
-roi.init_x = 10.5e-3;
-roi.end_x = 12.5e-3;
+% roi.end_z = 20e-3; % beyond this point is likely to be low SNR. 
+% 
+% roi.init_z = 11e-3;
+% roi.end_z = 15e-3;
+% roi.init_x = 10.5e-3;
+% roi.end_x = 12.5e-3;
 
 % % For plotting example BSC curves
 % roi.init_x = 12e-3;
@@ -229,6 +229,7 @@ results_params = {'HK Structure Param',...
 % dataset
 samp_surf_seg = samp_data.seg_struct(qus_frames).surf_roi.Position;
 samp_surf = min(samp_surf_seg(:,2)); % least distance from transducer to sample surface
+%force_samp_surf = 9; % Set the sample surface to 9mm to surface calibration data where surface is at 8mm
 ref_fname = placenta.select_ref_data(ref_data_list,samp_data.sysParam,calib_phantom,samp_surf);
 
 % Set the start of the processing region to the sample surface location
@@ -311,6 +312,9 @@ while true
     % Assume it's 0.5 dB/MHz/cm, n=0, c=0
     load(fullfile(attn_dir_samp,attn_fname_samp));
     samp.attn_params = attn_params_lung;
+%     Try using attenuatinon value for the phantom
+%     load(fullfile(attn_dir_ref,'attn_params_15um.mat'));
+%     samp.attn_params = attn_params_15;
 
     % Have the user select the ROI location
 
@@ -496,13 +500,13 @@ while true
                     hist_fig = figure(900+10); clf;
                     env_hist = histogram(samp.env_sub_vol(:),'NumBins',70,'Normalization','probability');
                     [hk_x,hk_y] = plotHomodynedK(hk_scat_clust_param,s,omega,env_hist);
-                    %[nak_x,nak_y] = plotNakagami(nak_fit,env_hist);
+                    [nak_x,nak_y] = plotNakagami(nak_fit,env_hist);
                     hold on
                     plot(hk_x,hk_y,'--r','LineWidth',3);
                     hold on
-                    %plot(nak_x,nak_y,'-.b','LineWidth',3);
-                    legend('Envelope Histogram','H-k Fit');
-                    %legend('Envelope Histogram','H-k Fit','Nakagami Fit');
+                    plot(nak_x,nak_y,'-.b','LineWidth',3);
+                    %legend('Envelope Histogram','H-k Fit');
+                    legend('Envelope Histogram','H-k Fit','Nakagami Fit');
                     xlabel('Envelope Value (mV)')
                     ylabel('Probability');
                     set(gca,'FontSize',14);

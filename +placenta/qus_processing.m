@@ -108,8 +108,10 @@ clear roi
 % ROI Length (in meters)
 % 1mm is approximately 10 wavelengths and 10 A-lines
 roi.len_x = 1.75e-3;
+%roi.len_x = 5.25e-3;
 roi.len_y = 1;
-roi.len_z = 1.0e-3;
+%roi.len_z = 1.0e-3;
+roi.len_z = 2.0e-3;
 
 % Note: roi.len y is actually just the interval between planes
 %       (since we are processing only one plane for this example)
@@ -158,7 +160,8 @@ roi.end_x = lateral_vec(end)/1000;
 N_fft = 2048;
 % Bandwidth parameters (Hz)
 min_bw = 9e6;
-max_bw = 29e6;
+max_bw = 19e6;
+%max_bw = 29e6;
 
 %% 5. Reference and Compensation Parameters
 % This section loads the structs holding the reference acoustical
@@ -300,12 +303,12 @@ for f_idx=1:length(qus_frames)
     samp.max_bw = max_bw;
 
     % Attenuation
-    % Assume it's 0.5 dB/MHz/cm, n=0, c=0
+    % Assume it's 0.5 dB/MHz/cm, n=1, c=0
     load(fullfile(attn_dir_samp,attn_fname_samp));
-    %samp.attn_params = attn_params_lung;
+    samp.attn_params = attn_params_lung;
     %Try using attenuatinon value for the phantom
-    load(fullfile(attn_dir_ref,'attn_params_15um.mat'));
-    samp.attn_params = attn_params_15;
+%     load(fullfile(attn_dir_ref,'attn_params_15um.mat'));
+%     samp.attn_params = attn_params_15;
 
     % Load detected surface of volume
     % load('samp_surf');
