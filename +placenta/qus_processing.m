@@ -110,8 +110,8 @@ clear roi
 roi.len_x = 1.75e-3;
 %roi.len_x = 5.25e-3;
 roi.len_y = 1;
-%roi.len_z = 1.0e-3;
-roi.len_z = 2.0e-3;
+roi.len_z = 1.0e-3;
+%roi.len_z = 1.25e-3;
 
 % Note: roi.len y is actually just the interval between planes
 %       (since we are processing only one plane for this example)

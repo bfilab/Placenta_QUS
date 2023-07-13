@@ -107,6 +107,10 @@ in_roi_idx = in_roi_idx & in_roi_idx12 & in_roi_idx21 & in_roi_idx22;
 
 in_roi_idx = find(in_roi_idx);
 
+%Morphological checks to determine the 
+
+
+
 % Check for any ROI that has the ESD as an imaginary number. For these,
 % all QUS parameters should be ignored (or set to zero, which
 % effectively ignores it below)
@@ -172,6 +176,6 @@ for p_count=1:length(qus_params)
 end
 
 
-res_table.ID(:,1) = id_str;
+res_table                                                 .ID(:,1) = id_str;
 
 

@@ -21,11 +21,13 @@ clc; close all;
 AddLines = false; 
 
 top_dir = cd;
+%date_str = datestr(datetime,'yyyy-mm-dd');
+date_str = '2023-06-01-centered'
 
 if AddLines
     copy_dir = [cd,'\Line_Bmode_with_QUS_Overlay'];
 else
-    copy_dir = [cd,'\Test_Bmode_with_QUS_Overlay'];
+    copy_dir = [cd,'\',date_str,'_Bmode_with_QUS_Overlay'];
 end
 mkdir(copy_dir);
 
