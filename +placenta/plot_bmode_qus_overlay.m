@@ -21,8 +21,8 @@ clc; close all;
 AddLines = false; 
 
 top_dir = cd;
-%date_str = datestr(datetime,'yyyy-mm-dd');
-date_str = '2023-06-01-centered'
+date_str = datestr(datetime,'yyyy-mm-dd');
+%date_str = '2023-06-01-centered'
 
 if AddLines
     copy_dir = [cd,'\Line_Bmode_with_QUS_Overlay'];

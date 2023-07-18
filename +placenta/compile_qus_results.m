@@ -28,9 +28,9 @@ fid_cell_array = {'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placent
 % Note: this will overwrite any .csv with the same name!
 % Include the full folder path if it should not be written to the current
 % working directory
-date_str = datestr(datetime,'yyyy-mm-dd');
+%date_str = datestr(datetime,'yyyy-mm-dd');
 %csv_save_fid = [date_str,'.csv'];
-csv_save_fid = '2023-06-01-centered.csv';
+csv_save_fid = '2023-07-12.csv';
 
 % Loop over all the datasets and combine the QUS results into a single
 % table

@@ -1,4 +1,4 @@
-function qus_processing(in_fid,qus_frames,qus_save_str)
+function BurrTestWholeImage(in_fid,qus_frames,qus_save_str)
 % % QUS processing of RF echo data acquired at Tulane using Vevo 2100
 % The basis of this code is Process_SUNY_GE_Data. However, this version
 % does not perform batch processing starting at a top-level folder. I can't
@@ -195,6 +195,7 @@ transm_fname_ref = 'transm_attn_params_tpx.mat';
 %% 6. Specify desired parameters to save
 % These can be anything you want.
 
+%{
 params = {'HK Structure Param',...
     'HK Scatterer Clustering Param',...
     'Nak Shape Param',...
@@ -216,6 +217,13 @@ params = {'HK Structure Param',...
     'Freq Band', ...
     'BW Limits', ...
     'SNR', ...
+    'ROI Z Dist'};
+%}
+
+params = {'Burr lambda', 'Burr b','env',...
+    'XCoord', ...
+    'YCoord', ...
+    'ZCoord', ...
     'ROI Z Dist'};
 
 %% 7. Setup reference
@@ -396,6 +404,7 @@ for f_idx=1:length(qus_frames)
                 [ref.sub_vol,ref.roi_idx] = getROI(ref,ref_roi);
 
 
+                %{
                 %% BSC Estimation
                 [samp,ref] = computeBSC_RefPhantom(samp,ref,roi);
                 result{param2idx(params,'BSC_dB')}{k,i,j} = samp.sub_vol.est_bsc_db;
@@ -453,7 +462,7 @@ for f_idx=1:length(qus_frames)
 %                     set(gca,'FontSize',14)
 %                     xlim([sub_f(1)-0.2e6, sub_f(end)+0.2e6]./1e6)
                 
-
+ %}
                 
                 %% Envelope Statistics
 
@@ -463,18 +472,25 @@ for f_idx=1:length(qus_frames)
                     samp.roi_idx.y_vec);
                 result{param2idx(params,'env')}{k,i,j} = samp.env_sub_vol;
 
-                % Compute Nakagami parameters
-                [nak_param,scale_factor,nak_fit] = computeNakagami(samp.env_sub_vol);
-                result{param2idx(params,'Nak Shape Param')}(k,i,j) = nak_param;
-                result{param2idx(params,'Nak Scale Factor')}(k,i,j) = scale_factor;
-                result{param2idx(params,'Nak Fit')}(k,i,j) = nak_fit;
+%                 % Compute Nakagami parameters
+%                 [nak_param,scale_factor,nak_fit] = computeNakagami(samp.env_sub_vol);
+%                 result{param2idx(params,'Nak Shape Param')}(k,i,j) = nak_param;
+%                 result{param2idx(params,'Nak Scale Factor')}(k,i,j) = scale_factor;
+%                 result{param2idx(params,'Nak Fit')}(k,i,j) = nak_fit;
+% 
+%                 % Compute Homodyned-K parameters
+%                 [hk_scat_clust_param, hk_struc_param, s, omega] = computeHomodynedK(samp.env_sub_vol);
+%                 result{param2idx(params,'HK Scatterer Clustering Param')}(k,i,j) = hk_scat_clust_param;
+%                 result{param2idx(params,'HK Structure Param')}(k,i,j) = hk_struc_param;
+%                 result{param2idx(params,'HK_s')}(k,i,j) = s;
+%                 result{param2idx(params,'HK_omega')}(k,i,j) = omega;
+%                 %}
 
-                % Compute Homodyned-K parameters
-                [hk_scat_clust_param, hk_struc_param, s, omega] = computeHomodynedK(samp.env_sub_vol);
-                result{param2idx(params,'HK Scatterer Clustering Param')}(k,i,j) = hk_scat_clust_param;
-                result{param2idx(params,'HK Structure Param')}(k,i,j) = hk_struc_param;
-                result{param2idx(params,'HK_s')}(k,i,j) = s;
-                result{param2idx(params,'HK_omega')}(k,i,j) = omega;
+                %Compute Burr parameters
+                [b_fit, lambda_fit] = BurrFit(samp.env_sub_vol);
+                result{param2idx(params,'Burr b')}(k,i,j) = b_fit;
+                result{param2idx(params,'Burr lambda')}(k,i,j) = lambda_fit;
+
                 
                 a = 1;
                 
@@ -509,7 +525,7 @@ for f_idx=1:length(qus_frames)
 %         save('.\qus_results.mat','result','params')
 
     %% Plot the parameter maps
-
+    %{
     params2plot = {'HK Structure Param',...
         'HK Scatterer Clustering Param',...
         'Nak Shape Param',...
@@ -530,6 +546,10 @@ for f_idx=1:length(qus_frames)
         'Effective Scatterer Diameter (um)',...
         'Acoustic Concentration (dB/m^3)',...
         };
+   
+
+    params2plot = params;
+    title_labels = params;
 
     figure(2);
     for i = 1:length(params2plot)
@@ -553,16 +573,16 @@ for f_idx=1:length(qus_frames)
         axis image;
 
     end
-    
+     %}
     %save_results_str = sprintf('%s\\%s',save_folder,qus_save_str);
     save_results_str = qus_save_str;
-    save(save_results_str,'result','params','fit_freq', ...
+    save(save_results_str,'result','params', ...
     'min_bw','max_bw','all_roi','all_roi_idx','do_adaptive_bw', ...
     'adaptive_bw_thresh','-v7.3');
     
         %save_fig_str = sprintf('%s\\all_param_maps_corrected',save_folder);
-        save_fig_str = 'all_param_maps_corrected'
-        saveas(gcf,save_fig_str,'fig');
+        %save_fig_str = 'all_param_maps_corrected'
+        %saveas(gcf,save_fig_str,'fig');
 
     
         cd(top_dir);

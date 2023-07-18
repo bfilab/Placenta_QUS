@@ -151,7 +151,7 @@ roi.end_x = lateral_vec(end)/1000;
 N_fft = 2048;
 % Bandwidth parameters (Hz)
 min_bw = 9e6;
-max_bw = 29e6;
+max_bw = 19e6;
 
 %% 5. Reference and Compensation Parameters
 % This section loads the structs holding the reference acoustical
@@ -401,7 +401,6 @@ while true
                 ref_roi.len_y = [];
                 [ref.sub_vol,ref.roi_idx] = getROI(ref,ref_roi);
 
-
                 %% BSC Estimation
                 [samp,ref] = computeBSC_RefPhantom(samp,ref,roi);
                 result{param2idx(params,'BSC_dB')}{k,i,j} = samp.sub_vol.est_bsc_db;
@@ -410,6 +409,15 @@ while true
 %                 result{param2idx(params,'SNR')}{k,i,j} = compute_ge_snr(samp.f,samp.sub_vol.avg_PS_db);
                 result{param2idx(params,'SNR')}{k,i,j} = 0; % Don't worry about computing SNR for now
                 
+                  %% Power Spectra
+                    s_max = max(samp.sub_vol.avg_PS_db,[],'all');
+                    figure;
+                    plot(samp.f/1e6,samp.sub_vol.avg_PS_db)
+                    axis([5 30 s_max-20 s_max])
+                    ylabel('Power (dB)')
+                    xlabel('Frequency (MHz)')
+                    title('Sample Power Spectrum')
+    
                 %% Linear Model
                 [SS, I0, MF] = compLinFit(samp.f,...
                     samp.sub_vol.est_bsc_db,...
@@ -531,7 +539,8 @@ while true
     results_table = table(results_vec,'RowNames',results_params);
     roi_results = result(k,i,j);
 
-    save('_roi_results','results_table','roi_results');
+    %save('_roi_results','results_table','roi_results');
+    save('lz_roi_results','samp');
 
     
 end
