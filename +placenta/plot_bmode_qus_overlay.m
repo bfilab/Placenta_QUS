@@ -21,7 +21,8 @@ clc; close all;
 AddLines = false; 
 
 top_dir = cd;
-date_str = datestr(datetime,'yyyy-mm-dd');
+date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
+%date_str = datestr(datetime,'yyyy-mm-dd');
 %date_str = '2023-06-01-centered'
 
 if AddLines
@@ -57,7 +58,9 @@ qus_params = {'HK Structure Param',...
     'Intercept',...
     'Midband Fit', ...
     'Effective Scatterer Size', ...
-    'Acoustic Concentration'};
+    'Acoustic Concentration',...
+    'Burr_b',...
+    'Burr_lambda'};
 
 % qus_params_to_plot = {'Effective Scatterer Size','Intercept','HK Scatterer Clustering Param'};
 qus_params_to_plot = qus_params;
@@ -65,8 +68,9 @@ qus_params_to_plot = qus_params;
 % qus_clims = {[45,70],[90, 107],[10,40],[0 3]};
 % qus_str = {'ESD','Int','HK-alpha'};
 % qus_str = {'ESD','EAC','Int','HK-alpha'};
-qus_str = {'HK-alpha','HK-k','Naka-m','log10(Naka-Omega)','SS','I0','MBF','ESD','EAC'};
-qus_clims = {[0, 1],[0, 5],[0, 1.2],[5, 8],[0, 1.5],[0, 20],[12, 30],[12, 30],[115, 140]};
+qus_str = {'HK-alpha','log10(HK-k)','Naka-m','log10(Naka-Omega)','SS','I0','MBF','ESD','EAC','Burr-b','Burr-lambda'};
+%qus_clims = {[0, 1],[0, 5],[0, 1.2],[5, 8],[0, 1.5],[0, 20],[12, 30],[12, 30],[115, 140]};
+qus_clims = {[0, 0.5],[0, 2],[0.6, 1.1],[5, 7],[0, 1],[0, 25],[10, 30],[12, 30],[100, 140],[0, 50],[0 5000]};
 
 % Red/Green colormap
 qus_cmap = {[1 0 0; 0 1 0], [1 0 0; 0 1 0]};
@@ -247,6 +251,10 @@ for p_count=1:length(qus_params_to_plot)
         this_p_map = this_p_map * 1e6;
     elseif strcmp(qus_params_to_plot{p_count},'Nak Scale Factor')
         this_p_map = log10(this_p_map);
+    elseif strcmp(qus_params_to_plot{p_count},'HK Scatterer Clustering Param')
+        this_p_map = log10(this_p_map);
+    elseif strcmp(qus_params_to_plot{p_count},'Burr_b')
+        %this_p_map = log10(this_p_map);
     end
     
     figure(5+p_count);

@@ -107,7 +107,8 @@ clear roi
 
 % ROI Length (in meters)
 % 1mm is approximately 10 wavelengths and 10 A-lines
-roi.len_x = 1.75e-3;
+%roi.len_x = 1.75e-3;
+roi.len_x = 1.0e-3;
 %roi.len_x = 5.25e-3;
 roi.len_y = 1;
 roi.len_z = 1.0e-3;

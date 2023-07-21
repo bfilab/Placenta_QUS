@@ -1,4 +1,4 @@
-function plot_bmode_qus_overlay(day, qus_results_fid,frame_num)
+function PlotBurrTest(day, qus_results_fid,frame_num)
 % Plot the B-mode image with QUS parameter color overlay. The parameter
 % map covers only the placenta
 %

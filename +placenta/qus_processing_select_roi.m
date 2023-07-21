@@ -409,14 +409,14 @@ while true
 %                 result{param2idx(params,'SNR')}{k,i,j} = compute_ge_snr(samp.f,samp.sub_vol.avg_PS_db);
                 result{param2idx(params,'SNR')}{k,i,j} = 0; % Don't worry about computing SNR for now
                 
-                  %% Power Spectra
-                    s_max = max(samp.sub_vol.avg_PS_db,[],'all');
-                    figure;
-                    plot(samp.f/1e6,samp.sub_vol.avg_PS_db)
-                    axis([5 30 s_max-20 s_max])
-                    ylabel('Power (dB)')
-                    xlabel('Frequency (MHz)')
-                    title('Sample Power Spectrum')
+%                   %% Power Spectra
+%                     s_max = max(samp.sub_vol.avg_PS_db,[],'all');
+%                     figure;
+%                     plot(samp.f/1e6,samp.sub_vol.avg_PS_db)
+%                     axis([5 30 s_max-20 s_max])
+%                     ylabel('Power (dB)')
+%                     xlabel('Frequency (MHz)')
+%                     title('Sample Power Spectrum')
     
                 %% Linear Model
                 [SS, I0, MF] = compLinFit(samp.f,...
@@ -501,6 +501,18 @@ while true
                 result{param2idx(params,'HK Structure Param')}(k,i,j) = hk_struc_param;
                 result{param2idx(params,'HK_s')}(k,i,j) = s;
                 result{param2idx(params,'HK_omega')}(k,i,j) = omega;
+
+                %%ADDED BY ANDREW  
+                %Compute Burr parameters
+                [b_fit, lambda_fit] = BurrFit(samp.env_sub_vol);
+                %[N, X] = hist(Env,200);
+                env_hist = histogram(samp.env_sub_vol(:),'NumBins',70,'Normalization','probability');
+                N = env_hist.NumBins;
+                DeltaX = env_hist.BinWidth;
+                X = env_hist.BinEdges + DeltaX/2;
+                %PDF_Env = N/sum(N)/DeltaX;
+                
+                Burr_fit = (1/lambda_fit^2)*2*X*(b_fit-1)./(((X/lambda_fit).^2+1).^b_fit);
                 
                 a = 1;
                 
@@ -513,8 +525,10 @@ while true
                     plot(hk_x,hk_y,'--r','LineWidth',3);
                     hold on
                     plot(nak_x,nak_y,'-.b','LineWidth',3);
+                    hold on
+                    plot(X,Burr_fit*DeltaX,'-.g','LineWidth',3)
                     %legend('Envelope Histogram','H-k Fit');
-                    legend('Envelope Histogram','H-k Fit','Nakagami Fit');
+                    legend('Envelope Histogram','H-k Fit','Nakagami Fit','Burr');
                     xlabel('Envelope Value (mV)')
                     ylabel('Probability');
                     set(gca,'FontSize',14);
@@ -524,7 +538,8 @@ while true
                     {'ESD', aeff; 'EAC', ac; 'H-k alpha', hk_scat_clust_param; 
                         'H-k k', hk_struc_param; 'Nak alpha', nak_param; 
                         'Nak Omega', scale_factor; 'ROI X',roi.pos_x*1000; 
-                        'ROI Z',roi.pos_z*1000}
+                        'ROI Z',roi.pos_z*1000; 'Burr-b', b_fit; 
+                        'Burr_lambda', lambda_fit}
                     
             end
         end
