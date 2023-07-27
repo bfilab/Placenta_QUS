@@ -188,7 +188,7 @@ zeros_map = (esd_map <= 0) | (isnan(esd_map));
 
 % For reference, plot the placenta segmentation on top of the B-mode image
 figure(5); clf;
-set(gcf,'Units','Normalized','Position',[0.1, 0.1, 0.6, 0.8]);
+set(gcf,'Units','Normalized','Position',[0.2, 0.25, 0.7, 0.5]);
 imagesc(lateral_vec,axial_vec,this_bmode,[-60,0]); 
 colormap gray; axis image;
 xlabel('Lateral (mm)');
@@ -223,7 +223,7 @@ for p_count=1:length(qus_params_to_plot)
 %     scatter(xm(in_roi_idx).*1000,zm(in_roi_idx).*1000,'.r');
 
     figure(5+p_count); clf;
-    set(gcf,'Units','Normalized','Position',[0.1, 0.1, 0.6, 0.8]);
+    set(gcf,'Units','Normalized','Position',[0.2, 0.25, 0.7, 0.5]);
     imagesc(lateral_vec,axial_vec,this_bmode,[-60,0]); 
     colormap gray; axis image;
     xlabel('Lateral (mm)');
