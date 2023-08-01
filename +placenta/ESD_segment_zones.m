@@ -36,7 +36,7 @@ else
     copy_dir = [cd,'\',date_str,'_Bmode_with_QUS_Overlay'];
 end
 
-mkdir(copy_dir);
+%mkdir(copy_dir);
 
 
 
