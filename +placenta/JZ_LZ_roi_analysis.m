@@ -23,7 +23,7 @@ AddLines = false;
 top_dir = cd;
 %date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
 %date_str = datestr(datetime,'yyyy-mm-dd');
-date_str = '2023-07-21'
+date_str = '2023-07-21_pixel'
 
 if AddLines
     copy_dir = [cd,'\Line_Bmode_with_Zone_Overlay'];
@@ -97,14 +97,15 @@ this_bmode = 20*log10(abs(hilbert(rf_data)));
 this_bmode = this_bmode - max(this_bmode(:));
 
 % Load placenta zone segmentation data
+roi_poly = seg_struct(frame_num).p_roi.Position; 
 lz_poly = seg_zones(frame_num).l_roi.Position; 
 jz_poly = seg_zones(frame_num).j_roi.Position; 
 
 % For compatiblity with the rest of the code, convert the units of the
 % segmentation points from [mm] to [m]
+roi_poly = roi_poly./1000;
 lz_poly = lz_poly./1000;
 jz_poly = jz_poly./1000;
-
 
 %%ADDED BY ANDREW
 %Iterate through different QUS fids until the right one is found.
@@ -134,38 +135,76 @@ keep_x_inds = [];
 keep_count = 0;
 
 %ADDED BY ANDREW
-%Pos_z and Pos_x at the midpoint?
-% Making sure all 4 corners of the QUS ROIs are within the placenta ROI
+%Find all ROIs within the placenta boundary
 all_roi_z = all_roi.pos_z(:);
 all_roi_x = all_roi.pos_x(:);
+[xm,zm] = meshgrid(all_roi_x,all_roi_z);
+[in_roi_idx] = inpolygon(xm(:),zm(:),roi_poly(:,1),roi_poly(:,2));
+
+% Making sure all 4 corners of the QUS ROIs are within the repro ROI
 all_roi_z2 = all_roi_z + all_roi.len_z;
 all_roi_x2 = all_roi_x + all_roi.len_x;
-[xm,zm] = meshgrid(all_roi_x,all_roi_z);
 [xm2,zm2] = meshgrid(all_roi_x2,all_roi_z2);
 [xm3,zm3] = meshgrid(all_roi_x,all_roi_z2);
 [xm4,zm4] = meshgrid(all_roi_x2,all_roi_z);
+in_roi_idx12 = inpolygon(xm2(:),zm2(:),roi_poly(:,1),roi_poly(:,2));
+in_roi_idx21 = inpolygon(xm3(:),zm3(:),roi_poly(:,1),roi_poly(:,2));
+in_roi_idx22 = inpolygon(xm4(:),zm4(:),roi_poly(:,1),roi_poly(:,2));
 
-% Find which corners are in the labyrinth zone roi
-in_roi_idx = inpolygon(xm(:),zm(:),lz_poly(:,1),lz_poly(:,2));
-in_roi_idx12 = inpolygon(xm2(:),zm2(:),lz_poly(:,1),lz_poly(:,2));
-in_roi_idx21 = inpolygon(xm3(:),zm3(:),lz_poly(:,1),lz_poly(:,2));
-in_roi_idx22 = inpolygon(xm4(:),zm4(:),lz_poly(:,1),lz_poly(:,2));
-
-%Only include ids where all 4 corners fit within the roi
 in_roi_idx = in_roi_idx & in_roi_idx12 & in_roi_idx21 & in_roi_idx22;
-lz_sum = sum(in_roi_idx);
-in_roi_idx_lz = find(in_roi_idx);
 
-% Find which corners are in the junctional zone roi
-in_roi_idx = inpolygon(xm(:),zm(:),jz_poly(:,1),jz_poly(:,2));
-in_roi_idx12 = inpolygon(xm2(:),zm2(:),jz_poly(:,1),jz_poly(:,2));
-in_roi_idx21 = inpolygon(xm3(:),zm3(:),jz_poly(:,1),jz_poly(:,2));
-in_roi_idx22 = inpolygon(xm4(:),zm4(:),jz_poly(:,1),jz_poly(:,2));
+%in_roi_idx = find(in_roi_idx);
 
-%Only include ids where all 4 corners fit within the roi
-in_roi_idx = in_roi_idx & in_roi_idx12 & in_roi_idx21 & in_roi_idx22;
-jz_sum = sum(in_roi_idx);
-in_roi_idx_jz = find(in_roi_idx);
+%Pos_z and Pos_x at the midpoint?
+% Making sure all 4 corners of the QUS ROIs are within the placenta ROI
+% all_roi_z = all_roi.pos_z(:);
+% all_roi_x = all_roi.pos_x(:);
+% all_roi_z2 = all_roi_z + all_roi.len_z;
+% all_roi_x2 = all_roi_x + all_roi.len_x;
+% [xm,zm] = meshgrid(all_roi_x,all_roi_z);
+% [xm2,zm2] = meshgrid(all_roi_x2,all_roi_z2);
+% [xm3,zm3] = meshgrid(all_roi_x,all_roi_z2);
+% [xm4,zm4] = meshgrid(all_roi_x2,all_roi_z);
+% 
+% % Find which corners are in the labyrinth zone roi
+% in_roi_idx = inpolygon(xm(:),zm(:),lz_poly(:,1),lz_poly(:,2));
+% in_roi_idx12 = inpolygon(xm2(:),zm2(:),lz_poly(:,1),lz_poly(:,2));
+% in_roi_idx21 = inpolygon(xm3(:),zm3(:),lz_poly(:,1),lz_poly(:,2));
+% in_roi_idx22 = inpolygon(xm4(:),zm4(:),lz_poly(:,1),lz_poly(:,2));
+% 
+% %Only include ids where all 4 corners fit within the roi
+% in_roi_idx = in_roi_idx & in_roi_idx12 & in_roi_idx21 & in_roi_idx22;
+% lz_sum = sum(in_roi_idx);
+% in_roi_idx_lz = find(in_roi_idx);
+% 
+% % Find which corners are in the junctional zone roi
+% in_roi_idx = inpolygon(xm(:),zm(:),jz_poly(:,1),jz_poly(:,2));
+% in_roi_idx12 = inpolygon(xm2(:),zm2(:),jz_poly(:,1),jz_poly(:,2));
+% in_roi_idx21 = inpolygon(xm3(:),zm3(:),jz_poly(:,1),jz_poly(:,2));
+% in_roi_idx22 = inpolygon(xm4(:),zm4(:),jz_poly(:,1),jz_poly(:,2));
+% 
+% %Only include ids where all 4 corners fit within the roi
+% in_roi_idx = in_roi_idx & in_roi_idx12 & in_roi_idx21 & in_roi_idx22;
+% jz_sum = sum(in_roi_idx);
+% in_roi_idx_jz = find(in_roi_idx);
+
+%Pos_z and Pos_x at the midpoint?
+% Making sure the center of the pixel fits within the ROI
+all_roi_z_px = all_roi_z + all_roi.len_z/2;
+all_roi_x_px = all_roi_x + all_roi.len_x/2;
+[xmp,zmp] = meshgrid(all_roi_x_px,all_roi_z_px);
+
+% Find which pixels are in the labyrinth zone roi
+in_roi_px = inpolygon(xmp(:),zmp(:),lz_poly(:,1),lz_poly(:,2));
+%Only include ids where the center of the pixel is in the ROI
+lz_sum = sum(in_roi_px);
+in_roi_idx_lz = find(in_roi_px & in_roi_idx);
+
+% Find which pixels are in the junctional zone roi
+in_roi_px = inpolygon(xmp(:),zmp(:),jz_poly(:,1),jz_poly(:,2));
+%Only include ids where the center of the pixel is in the ROI
+jz_sum = sum(in_roi_px);
+in_roi_idx_jz = find(in_roi_px & in_roi_idx);
 
 
 % Check for any ROI that has the ESD as an imaginary number. For these,
@@ -185,8 +224,8 @@ xlabel('Lateral (mm)');
 ylabel('Axial (mm)');
 ylim([axial_vec(1),axial_vec(end)])
 hold on;
-placenta.plot_roi(gca,jz_poly*1000);
-placenta.plot_roi(gca,lz_poly*1000);
+placenta.plot_roi_color(gca,lz_poly*1000,'w');
+placenta.plot_roi_color(gca,roi_poly*1000,'r');
 set(gca,'FontSize',16);
 
 %%ADDED BY ANDREW
@@ -286,7 +325,6 @@ for p_count=1:length(qus_params_to_plot)
     this_cbar = colorbar('Location','southoutside');
     set(gca,'FontSize',14);
     clim(qus_clims{p_count});
-    placenta.plot_roi(gca,lz_poly*1000);
     new_ax.XLim = sub_ax.XLim;
     new_ax.YLim = sub_ax.YLim;
     new_ax.Position = sub_ax.Position;
@@ -302,7 +340,10 @@ for p_count=1:length(qus_params_to_plot)
     colormap(new_ax,isolum(256,'invert',false));
     new_ax.Visible = false;
     clim(qus_clims{p_count});
-    placenta.plot_roi(gca,jz_poly*1000);
+
+    %Plot rois
+    placenta.plot_roi_color(gca,lz_poly*1000,'w');
+    placenta.plot_roi_color(gca,roi_poly*1000,'r');
     new_ax.XLim = sub_ax.XLim;
     new_ax.YLim = sub_ax.YLim;
     new_ax.Position = sub_ax.Position;

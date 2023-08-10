@@ -22,7 +22,7 @@ AddLines = false;
 
 %ADDED BY ANDREW 
 %Threshold for binary separation of labyrinth and junctional zones
-thresh = 27;
+%thresh = 27;
 
 top_dir = cd;
 date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));

@@ -22,18 +22,20 @@ AddLines = false;
 
 %ADDED BY ANDREW 
 %Threshold for binary separation of labyrinth and junctional zones
-thresh = 27;
+thresh_RUPP = 18.695277;
+thresh_control = 22.421034;
+%thresh = 27;
 
 top_dir = cd;
 %date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
 %date_str = datestr(datetime,'yyyy-mm-dd');
 %date_str = '2023-06-01-centered'
-date_str = '2023-07-12';
+date_str = '2023-07-21';
 
 if AddLines
     copy_dir = [cd,'\Line_Bmode_with_QUS_Overlay'];
 else
-    copy_dir = [cd,'\',date_str,'_Bmode_with_QUS_Overlay'];
+    copy_dir = [cd,'\',date_str,'_Bmode_with_Zone_Overlay'];
 end
 
 mkdir(copy_dir);
@@ -48,6 +50,12 @@ mkdir(copy_dir);
 in_fid = dir('*RF.mat');
 %in_fid = dir('LZ250_15umPhantom_8mmSurf_13mmTx_RF_Data.mat');
 in_fid = in_fid(1).name;
+
+if strcmp(in_fid(1:5),'RTG34') || strcmp(in_fid(1:5),'RTG44') || strcmp(in_fid(1:5),'RTG46') 
+    thresh = thresh_RUPP;
+elseif strcmp(in_fid(1:5),'RTG36') || strcmp(in_fid(1:5),'RTG37') || strcmp(in_fid(1:5),'RTG43') 
+    thresh = thresh_control;
+end
 
 %qus_results_fid = '.\qus_results_2023-03-22.mat';
 %frame_num = 1;
