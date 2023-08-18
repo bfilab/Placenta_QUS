@@ -77,7 +77,7 @@ qus_params_to_plot = qus_params;
 % qus_str = {'HK-alpha','HK-k','Naka-m','log10(Naka-Omega)','SS','I0','MBF','ESD','EAC'};
 qus_str = {'ESD-Manual-Seg'};
 %qus_clims = {[0, 1],[0, 5],[0, 1.2],[5, 8],[0, 1.5],[0, 20],[12, 30],[12, 30],[115, 140]};
-qus_clims = {[12, 30]};
+qus_clims = {[10, 35]};
 
 % Red/Green colormap
 qus_cmap = {[1 0 0; 0 1 0], [1 0 0; 0 1 0]};

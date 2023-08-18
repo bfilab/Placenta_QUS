@@ -23,7 +23,7 @@ AddLines = false;
 top_dir = cd;
 %date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
 %date_str = datestr(datetime,'yyyy-mm-dd');
-date_str = '2023-07-21_pixel'
+date_str = '2023-07-21_area'
 
 if AddLines
     copy_dir = [cd,'\Line_Bmode_with_Zone_Overlay'];
@@ -70,7 +70,7 @@ qus_params_to_plot = qus_params;
 % qus_str = {'ESD','EAC','Int','HK-alpha'};
 qus_str = {'HK-alpha','log10(HK-k)','Naka-m','log10(Naka-Omega)','SS','I0','MBF','ESD','EAC','Burr-b','Burr-lambda'};
 %qus_clims = {[0, 1],[0, 5],[0, 1.2],[5, 8],[0, 1.5],[0, 20],[12, 30],[12, 30],[115, 140]};
-qus_clims = {[0, 0.5],[0, 2],[0.6, 1.1],[5, 7],[0, 1],[0, 25],[10, 30],[12, 30],[100, 140],[0, 50],[0 5000]};
+qus_clims = {[0, 0.5],[0, 2],[0.6, 1.1],[5, 7],[0, 1],[0, 25],[10, 30],[10, 35],[100, 140],[0, 50],[0 5000]};
 
 % Red/Green colormap
 qus_cmap = {[1 0 0; 0 1 0], [1 0 0; 0 1 0]};
@@ -101,11 +101,32 @@ roi_poly = seg_struct(frame_num).p_roi.Position;
 lz_poly = seg_zones(frame_num).l_roi.Position; 
 jz_poly = seg_zones(frame_num).j_roi.Position; 
 
+%Convert polygons to polyshapes 
+l_pshape = polyshape(lz_poly);
+j_pshape = polyshape(jz_poly);
+
+%Find dimensions of the Bmode imaging window
+m = 1000; %Muliple required to convert M and N to whole numbers
+M = (str2num(sysParam.B_Mode_Depth.value) - ...
+    str2num(sysParam.B_Mode_Depth_Offset.value))*m;
+N = str2num(sysParam.B_Mode_Width.value)*m;
+
+
+%Convert polyshapes to masks to compute their area
+lz_mask = poly2mask(l_pshape.Vertices(:,1)'.*m,...
+    l_pshape.Vertices(:,2)'.*m,M,N);
+lz_sum = sum(lz_mask,'all')/m^2; %Divide by 1000
+jz_mask = poly2mask(j_pshape.Vertices(:,1)'.*m,...
+    j_pshape.Vertices(:,2)'.*m,M,N);
+jz_sum = sum(jz_mask,'all')/m^2;
+%Sums are in mm^2
+
 % For compatiblity with the rest of the code, convert the units of the
 % segmentation points from [mm] to [m]
 roi_poly = roi_poly./1000;
 lz_poly = lz_poly./1000;
 jz_poly = jz_poly./1000;
+
 
 %%ADDED BY ANDREW
 %Iterate through different QUS fids until the right one is found.
@@ -197,13 +218,13 @@ all_roi_x_px = all_roi_x + all_roi.len_x/2;
 % Find which pixels are in the labyrinth zone roi
 in_roi_px = inpolygon(xmp(:),zmp(:),lz_poly(:,1),lz_poly(:,2));
 %Only include ids where the center of the pixel is in the ROI
-lz_sum = sum(in_roi_px);
+%lz_sum = sum(in_roi_px); %Sum in pixels 
 in_roi_idx_lz = find(in_roi_px & in_roi_idx);
 
 % Find which pixels are in the junctional zone roi
 in_roi_px = inpolygon(xmp(:),zmp(:),jz_poly(:,1),jz_poly(:,2));
 %Only include ids where the center of the pixel is in the ROI
-jz_sum = sum(in_roi_px);
+%jz_sum = sum(in_roi_px); %Sum in pixels 
 in_roi_idx_jz = find(in_roi_px & in_roi_idx);
 
 
