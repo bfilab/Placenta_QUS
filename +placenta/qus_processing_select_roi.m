@@ -401,6 +401,21 @@ while true
                 ref_roi.len_y = [];
                 [ref.sub_vol,ref.roi_idx] = getROI(ref,ref_roi);
 
+                %% Display time signal
+                t_id_start = find(samp.z == samp.sub_vol.z(1));
+                t_id_len = length(samp.sub_vol.z);
+                t_samp = samp.t(t_id_start:t_id_start+t_id_len - 1);
+                data_samp = samp.sub_vol.data(:,1);
+                [env_samp_u, env_samp_l] = envelope(data_samp)
+                figure;
+                plot(t_samp * 1e6, data_samp,'k');
+                hold on
+                plot(t_samp * 1e6, env_samp_u,'--g');
+                hold off
+                xlabel('Time (\mus)')
+                ylabel('Amplitude (a.u.)');
+
+
                 %% BSC Estimation
                 [samp,ref] = computeBSC_RefPhantom(samp,ref,roi);
                 result{param2idx(params,'BSC_dB')}{k,i,j} = samp.sub_vol.est_bsc_db;
@@ -458,9 +473,9 @@ while true
                 sub_est_bsc = samp.sub_vol.est_bsc_db(tf1:tf2);
 
                 gs_fig = figure(860+01); clf;
-                plot(sub_f./1e6,sub_est_bsc,'k','LineWidth',2);
+                plot(sub_f./1e6,sub_est_bsc,'b','LineWidth',2);
                 hold on;
-                plot(sub_f./1e6,gauss_fit,':c','LineWidth',2);
+                plot(sub_f./1e6,gauss_fit,':r','LineWidth',2);
                 xlabel('Frequency (MHz)');
                 ylabel('BSC (dB/(m\bulletsr)');
                 %ylabel('W_{ROI}(f) (dB)');
@@ -470,11 +485,12 @@ while true
 
                 lin_fit = sub_f/1e6.*SS + I0;
                 lin_fig = figure(861+10); clf;
-                plot(sub_f./1e6,sub_est_bsc,'k','LineWidth',2);
+                plot(sub_f./1e6,sub_est_bsc,'b','LineWidth',2);
                 hold on;
                 plot(sub_f./1e6,lin_fit,':r','LineWidth',2);
                 xlabel('Frequency (MHz)');
-                ylabel('W_{ROI}(f) (dB)');
+                ylabel('BSC (dB/(m\bulletsr)');
+                %ylabel('W_{ROI}(f) (dB)');
                 legend('Measured','Linear Fit','Location','best');
                 set(gca,'FontSize',14)
                 xlim([sub_f(1)-0.2e6, sub_f(end)+0.2e6]./1e6)

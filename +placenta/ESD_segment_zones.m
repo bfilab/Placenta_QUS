@@ -25,10 +25,10 @@ AddLines = false;
 %thresh = 27;
 
 top_dir = cd;
-date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
+%date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
 %date_str = datestr(datetime,'yyyy-mm-dd');
 %date_str = '2023-06-01-centered'
-%date_str = '2023-07-12';
+date_str = '2023-12-22';
 
 if AddLines
     copy_dir = [cd,'\Line_Bmode_with_QUS_Overlay'];

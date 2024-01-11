@@ -21,9 +21,9 @@ clc; close all;
 AddLines = false; 
 
 top_dir = cd;
-%date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
+date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
 %date_str = datestr(datetime,'yyyy-mm-dd');
-date_str = '2023-07-21'
+%date_str = '2023-07-21';
 
 if AddLines
     copy_dir = [cd,'\Line_Bmode_with_QUS_Overlay'];
