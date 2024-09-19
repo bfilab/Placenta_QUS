@@ -1,0 +1,81 @@
+
+%Code that imports QUS images to powerpoint slide automatically
+
+%Import the corresponding images from all the cases
+photo_folder = '2023-07-21_Bmode_with_QUS_Overlay';
+
+% params = {'HK-alpha','log10(HK-k)','Naka-m','log10(Naka-Omega)',...
+%     'SS','I0','MBF','ESD','EAC','Burr-b','Burr-lambda'}
+
+params = {'HK-k','ESD'}
+
+photo_prefix = 'bmode_with_qus_overlay_';
+
+import mlreportgen.ppt.*
+file_dir = 'C:\Users\acm4005\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
+date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
+ppt_file = [date_str,'.pptx'];
+ppt_dir = [file_dir,'\',ppt_file];
+temp_dir = [file_dir,'\qus_template.potx'];
+slides = Presentation(ppt_file);       % use pp just opened as new master
+slides.OutputPath = ppt_dir;    % where to place new Presentation
+slides.TemplatePath = temp_dir;  %Where to get the template
+
+%For each parameter
+%Add a new slide
+
+D = [14,18]; %Gestational Days
+A = [34,36]; %Animals
+P = [1:3]; %Placentas
+
+for parameter = params
+    
+    %Extract parameter name as a string
+    param_str = char(parameter)
+
+    %Create photo file name
+    photo_fname = strcat(photo_prefix,param_str,'.png')
+    
+    %Set up gif file writing
+    cd(gif_dir);
+    param_gif = strcat(param_str,'.gif');
+    
+    for d = 1:length(D)
+
+        %Create a new slide for each parameter for every gestational day
+        slide = add(slides,'QUS_Images');
+        
+        for a = length(A)
+
+            data_id = strcat('RTG',num2str(A(a)),'_',...
+                num2str(D(d)));
+            
+            %Add the name for each animal as a title
+            replace(slide,slide.Children(a,a*7+1).Name,data_id)
+
+            for p = 1:length(P)
+
+                image_dir = strcat(data_dir,'\RTG',num2str(A(a)),...
+                    '\GD',num2str(D(d)),'\P',num2str(P(p)),...
+                    '\',photo_folder)
+                
+                %Skip if the placenta directory doesn't exist
+                if ~exist(image_dir,'dir')
+                    continue
+                else
+                    cd(image_dir);
+                end
+
+                %Otherwise import the corresponding photo
+                replace(slide,slide.Children(a,a*7+1).Name,Picture(photo_fname));
+                
+                
+            end
+            
+        end
+        
+    end
+    
+end
+
+close(slides);
