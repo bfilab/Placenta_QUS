@@ -1,4 +1,4 @@
-function compile_qus_results(qus_fid,fid_cell_array,id_cell_array,qus_frame)
+function [csv_save_fid] = compile_qus_results(qus_fid,fid_cell_array,id_cell_array,qus_frame)
 % Compile all the QUS results into a single table and write to a .csv file
 
 %%
@@ -38,16 +38,17 @@ csv_save_fid = [date_str,'.csv'];
 full_res_table = table;
 
 for f_idx=1:length(fid_cell_array)
-    for q = 1:length(qus_fid)      
-        try 
-            this_res_table = placenta.get_qus_results(fid_cell_array{f_idx},qus_fid(q),qus_frame,id_cell_array{f_idx});
-        catch
-            continue;
-        end
+    %for q = 1:length(qus_fid)      
+        %try 
+            this_res_table = placenta.get_qus_results(fid_cell_array{f_idx},qus_fid(f_idx),qus_frame,id_cell_array{f_idx});
+        %catch
+            % fprintf('caught');
+            % continue;
+        %end
 
         disp(fid_cell_array{f_idx});
-        break;
-    end
+        %break;
+    %end
     full_res_table = [full_res_table; this_res_table];
 end
 

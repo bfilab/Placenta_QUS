@@ -53,7 +53,7 @@ qus_save_str = sprintf('qus_results_%s',date_str);
 % edit this as needed.
 % toolbox_path = ['C:\Users\tlye\OneDrive - Riverside Research\',...
 %     'Documents\MATLAB\BSC Toolbox'];
-toolbox_path = 'C:\Users\acm4005\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
+toolbox_path = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
 % toolbox_path = 'C:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 
 addpath(genpath(toolbox_path));
@@ -62,7 +62,7 @@ addpath(genpath(toolbox_path));
 
 % Set the folder containing all of the calibration datasets
 %ref_dir = 'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placenta\Calibration_Data';
-ref_dir = 'C:\Users\acm4005\Box\WCM_Tulane_Shared_Folder\Phantom Data\Calibration_Data';
+ref_dir = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Phantom Data\Calibration_Data';
 
 % Get a list of the reference datasets
 [ref_data_list, ref_data_header] = placenta.get_reference_data_list(ref_dir);
@@ -151,7 +151,7 @@ roi.end_x = lateral_vec(end)/1000;
 N_fft = 2048;
 % Bandwidth parameters (Hz)
 min_bw = 9e6;
-max_bw = 19e6;
+max_bw = 29e6;
 
 %% 5. Reference and Compensation Parameters
 % This section loads the structs holding the reference acoustical
@@ -424,14 +424,14 @@ while true
 %                 result{param2idx(params,'SNR')}{k,i,j} = compute_ge_snr(samp.f,samp.sub_vol.avg_PS_db);
                 result{param2idx(params,'SNR')}{k,i,j} = 0; % Don't worry about computing SNR for now
                 
-%                   %% Power Spectra
-%                     s_max = max(samp.sub_vol.avg_PS_db,[],'all');
-%                     figure;
-%                     plot(samp.f/1e6,samp.sub_vol.avg_PS_db)
-%                     axis([5 30 s_max-20 s_max])
-%                     ylabel('Power (dB)')
-%                     xlabel('Frequency (MHz)')
-%                     title('Sample Power Spectrum')
+                  %% Power Spectra
+                    s_max = max(samp.sub_vol.avg_PS_db,[],'all');
+                    figure;
+                    plot(samp.f/1e6,samp.sub_vol.avg_PS_db,'k')
+                    axis([5 30 s_max-20 s_max])
+                    ylabel('Power (dB)')
+                    xlabel('Frequency (MHz)')
+                    title('Sample Power Spectrum')
     
                 %% Linear Model
                 [SS, I0, MF] = compLinFit(samp.f,...
@@ -537,14 +537,15 @@ while true
                     env_hist = histogram(samp.env_sub_vol(:),'NumBins',70,'Normalization','probability');
                     [hk_x,hk_y] = plotHomodynedK(hk_scat_clust_param,s,omega,env_hist);
                     [nak_x,nak_y] = plotNakagami(nak_fit,env_hist);
+                    % hold on
+                    % plot(hk_x,hk_y,'--r','LineWidth',3);
                     hold on
-                    plot(hk_x,hk_y,'--r','LineWidth',3);
-                    hold on
-                    plot(nak_x,nak_y,'-.b','LineWidth',3);
-                    hold on
-                    plot(X,Burr_fit*DeltaX,'-.g','LineWidth',3)
-                    %legend('Envelope Histogram','H-k Fit');
-                    legend('Envelope Histogram','H-k Fit','Nakagami Fit','Burr');
+                    plot(nak_x,nak_y,'-.r','LineWidth',3);
+                    % plot(nak_x,nak_y,'-.b','LineWidth',3);
+                    % hold on
+                    % plot(X,Burr_fit*DeltaX,'-.g','LineWidth',3)
+                    legend('Envelope Histogram','Nakagami Fit');
+                    %legend('Envelope Histogram','H-k Fit','Nakagami Fit','Burr');
                     xlabel('Envelope Value (mV)')
                     ylabel('Probability');
                     set(gca,'FontSize',14);

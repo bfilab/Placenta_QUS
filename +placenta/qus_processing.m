@@ -59,7 +59,7 @@ calib_phantom = 18; % 15 or 18 (15 has artifacts, best not to use for now)
 % edit this as needed.
 % toolbox_path = ['C:\Users\tlye\OneDrive - Riverside Research\',...
 %     'Documents\MATLAB\BSC Toolbox'];
-toolbox_path = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
+toolbox_path = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
 %toolbox_path = 'E:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 % toolbox_path = 'C:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 
@@ -69,7 +69,7 @@ addpath(genpath(toolbox_path));
 
 % Set the folder containing all of the calibration datasets
 %ref_dir = 'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placenta\Calibration_Data';
-ref_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Phantom Data\Calibration_Data'
+ref_dir = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Phantom Data\Calibration_Data'
 
 % Get a list of the reference datasets
 [ref_data_list, ref_data_header] = placenta.get_reference_data_list(ref_dir);
@@ -107,8 +107,8 @@ clear roi
 
 % ROI Length (in meters)
 % 1mm is approximately 10 wavelengths and 10 A-lines
-%roi.len_x = 1.75e-3;
-roi.len_x = 1.0e-3;
+roi.len_x = 1.75e-3;
+%roi.len_x = 1.0e-3;
 %roi.len_x = 5.25e-3;
 roi.len_y = 1;
 roi.len_z = 1.0e-3;
@@ -161,8 +161,8 @@ roi.end_x = lateral_vec(end)/1000;
 N_fft = 2048;
 % Bandwidth parameters (Hz)
 min_bw = 9e6;
-max_bw = 19e6;
-%max_bw = 29e6;
+%max_bw = 19e6;
+max_bw = 29e6;
 
 %% 5. Reference and Compensation Parameters
 % This section loads the structs holding the reference acoustical
@@ -203,8 +203,8 @@ params = {'HK Structure Param',...
     'Spectral Slope',...
     'Intercept',...
     'Midband Fit', ...
-    'Effective Scatterer Size', ...
-    'Acoustic Concentration', ...
+    'Effective Scatterer Diameter', ...
+    'Effective Acoustic Concentration', ...
     'XCoord', ...
     'YCoord', ...
     'ZCoord', ...
@@ -429,8 +429,8 @@ for f_idx=1:length(qus_frames)
                     samp.sub_vol.est_bsc_db, ...
                     [samp.min_bw, samp.max_bw], ...
                     samp.c);
-                result{param2idx(params,'Effective Scatterer Size')}(k,i,j) = aeff;
-                result{param2idx(params,'Acoustic Concentration')}(k,i,j) = ac;
+                result{param2idx(params,'Effective Scatterer Diameter')}(k,i,j) = aeff;
+                result{param2idx(params,'Effective Acoustic Concentration')}(k,i,j) = ac;
                 result{param2idx(params,'Gauss Fit')}{k,i,j} = gauss_fit;
                 result{param2idx(params,'Freq Band')}{k,i,j} = fit_freq;
                 
@@ -518,8 +518,8 @@ for f_idx=1:length(qus_frames)
         'Spectral Slope',...
         'Intercept',...
         'Midband Fit', ...
-        'Effective Scatterer Size', ...
-        'Acoustic Concentration'};
+        'Effective Scatterer Diameter', ...
+        'Effective Acoustic Concentration'};
 
     title_labels = {['HK Structure Parameter (',char(954),')'],...
         ['HK Scatterer Clustering Parameter (',char(945),' (log))'],...

@@ -39,7 +39,8 @@ mkdir(copy_dir);
 % in_fid = 'RTG_4_808_2020-05-28-10-49-53_RF_Data.mat';
 %day = 18
 
-in_fid = dir('*RF.mat');
+%in_fid = dir('*RF.mat');
+in_fid = dir('*_rf_data.mat');
 %in_fid = dir('LZ250_15umPhantom_8mmSurf_13mmTx_RF_Data.mat');
 in_fid = in_fid(1).name;
 
@@ -57,10 +58,21 @@ qus_params = {'HK Structure Param',...
     'Spectral Slope',...
     'Intercept',...
     'Midband Fit', ...
-    'Effective Scatterer Size', ...
-    'Acoustic Concentration',...
-    'Burr_b',...
-    'Burr_lambda'};
+    'Effective Scatterer Diameter', ...
+    'Effective Acoustic Concentration'
+    };
+
+% qus_params = {'HK Structure Param',...
+%     'HK Scatterer Clustering Param',...
+%     'Nak Shape Param',...
+%     'Nak Scale Factor',...
+%     'Spectral Slope',...
+%     'Intercept',...
+%     'Midband Fit', ...
+%     'Effective Scatterer Size', ...
+%     'Acoustic Concentration',...
+%     'Burr_b',...
+%     'Burr_lambda'};
 
 % qus_params_to_plot = {'Effective Scatterer Size','Intercept','HK Scatterer Clustering Param'};
 qus_params_to_plot = qus_params;
@@ -68,9 +80,9 @@ qus_params_to_plot = qus_params;
 % qus_clims = {[45,70],[90, 107],[10,40],[0 3]};
 % qus_str = {'ESD','Int','HK-alpha'};
 % qus_str = {'ESD','EAC','Int','HK-alpha'};
-qus_str = {'HK-alpha','log10(HK-k)','Naka-m','log10(Naka-Omega)','SS','I0','MBF','ESD','EAC','Burr-b','Burr-lambda'};
+qus_str = {'HK-alpha','HK-k','Naka-m','Naka-Omega','SS','I0','MBF','ESD','EAC'};
 %qus_clims = {[0, 1],[0, 5],[0, 1.2],[5, 8],[0, 1.5],[0, 20],[12, 30],[12, 30],[115, 140]};
-qus_clims = {[0, 0.5],[0, 2],[0.6, 1.1],[5, 7],[0, 1],[0, 25],[10, 30],[12, 30],[100, 140],[0, 50],[0 5000]};
+qus_clims = {[0, 0.5],[0, 2],[0.6, 1.1],[0, 6e6],[0, 1],[0, 25],[10, 30],[12, 30],[100, 140]};
 
 % Red/Green colormap
 qus_cmap = {[1 0 0; 0 1 0], [1 0 0; 0 1 0]};
@@ -144,8 +156,10 @@ keep_count = 0;
 % all_roi_x1 = all_roi.pos_x(:);
 % all_roi_x2 = all_roi.pos_x(:) + all_roi.len_x;
 
-all_roi_z = all_roi.pos_z(:);
-all_roi_x = all_roi.pos_x(:);
+% all_roi_z = all_roi.pos_z(:);
+% all_roi_x = all_roi.pos_x(:);
+all_roi_z = all_roi.pos_z(:)+ all_roi.len_z/2;
+all_roi_x = all_roi.pos_x(:)+ all_roi.len_x/2;
 [xm,zm] = meshgrid(all_roi_x,all_roi_z);
 
 %[xm,zm] = meshgrid(all_roi_x,all_roi_z);
@@ -157,14 +171,14 @@ all_roi_x = all_roi.pos_x(:);
 % Making sure all 4 corners of the QUS ROIs are within the placenta ROI
 all_roi_z2 = all_roi_z + all_roi.len_z;
 all_roi_x2 = all_roi_x + all_roi.len_x;
-[xm2,zm2] = meshgrid(all_roi_x2,all_roi_z2);
-[xm3,zm3] = meshgrid(all_roi_x,all_roi_z2);
-[xm4,zm4] = meshgrid(all_roi_x2,all_roi_z);
-in_roi_idx12 = inpolygon(xm2(:),zm2(:),roi_poly(:,1),roi_poly(:,2));
-in_roi_idx21 = inpolygon(xm3(:),zm3(:),roi_poly(:,1),roi_poly(:,2));
-in_roi_idx22 = inpolygon(xm4(:),zm4(:),roi_poly(:,1),roi_poly(:,2));
-
-in_roi_idx = in_roi_idx & in_roi_idx12 & in_roi_idx21 & in_roi_idx22;
+% [xm2,zm2] = meshgrid(all_roi_x2,all_roi_z2);
+% [xm3,zm3] = meshgrid(all_roi_x,all_roi_z2);
+% [xm4,zm4] = meshgrid(all_roi_x2,all_roi_z);
+% in_roi_idx12 = inpolygon(xm2(:),zm2(:),roi_poly(:,1),roi_poly(:,2));
+% in_roi_idx21 = inpolygon(xm3(:),zm3(:),roi_poly(:,1),roi_poly(:,2));
+% in_roi_idx22 = inpolygon(xm4(:),zm4(:),roi_poly(:,1),roi_poly(:,2));
+% 
+% in_roi_idx = in_roi_idx & in_roi_idx12 & in_roi_idx21 & in_roi_idx22;
 
 in_roi_idx = find(in_roi_idx);
 % in_roi_idx12 = find(in_roi_idx12);
@@ -174,7 +188,8 @@ in_roi_idx = find(in_roi_idx);
 % Check for any ROI that has the ESD as an imaginary number. For these,
 % all QUS parameters should be ignored (or set to zero, which
 % effectively ignores it below)
-esd_map = result{param2idx(params,'Effective Scatterer Size')};
+% esd_map = result{param2idx(params,'Effective Scatterer Size')};
+esd_map = result{param2idx(params,'Effective Scatterer Diameter')};
 esd_map = real(esd_map);
 zeros_map = (esd_map <= 0) | (isnan(esd_map));
 
@@ -242,20 +257,24 @@ for p_count=1:length(qus_params_to_plot)
     
     this_alpha_map = zeros(size(this_p_map));
     %this_alpha_map(in_roi_idx) = 0.4;
-    this_alpha_map(in_roi_idx) = 1;
+    this_alpha_map(in_roi_idx) = 0.7;
     
     this_alpha_map(this_p_map == 0) = 0;
     this_alpha_map(isnan(this_p_map)) = 0;
     
-    if strcmp(qus_params_to_plot{p_count},'Effective Scatterer Size')
+    %if strcmp(qus_params_to_plot{p_count},'Effective Scatterer Size')
+    if strcmp(qus_params_to_plot{p_count},'Effective Scatterer Diameter')
         this_p_map = this_p_map * 1e6;
     elseif strcmp(qus_params_to_plot{p_count},'Nak Scale Factor')
-        this_p_map = log10(this_p_map);
+        %this_p_map = log10(this_p_map);
     elseif strcmp(qus_params_to_plot{p_count},'HK Scatterer Clustering Param')
-        this_p_map = log10(this_p_map);
+        %this_p_map = log10(this_p_map);
     elseif strcmp(qus_params_to_plot{p_count},'Burr_b')
         %this_p_map = log10(this_p_map);
     end
+
+    a_map = mean(this_p_map(~isinf(this_p_map)),'all');
+    s_map = std(this_p_map(~isinf(this_p_map)),[],'all');
     
     figure(5+p_count);
     sub_ax = gca;
@@ -263,18 +282,20 @@ for p_count=1:length(qus_params_to_plot)
     colorbar('Location','southoutside','Visible','off');
     sub_pos = get(gca,'Position');
     new_ax = axes;
-    imagesc(new_ax,(all_roi_x+all_roi.len_x/2)*1000,(all_roi_z+all_roi.len_z/2)*1000,...
+    imagesc(new_ax,(all_roi_x)*1000,(all_roi_z)*1000,...
         this_p_map,'AlphaData',this_alpha_map);
     axis(new_ax,'image');
     rg_cmap = interp1([0;1],[1 0 0; 0 1 0],linspace(0,1,256));
 %         this_cmamp = interp1([0;1],qus_cmap{p_count},linspace(0,1,256));
     colormap(new_ax,isolum(256,'invert',false));
     new_ax.Visible = false;
-    this_cbar = colorbar('Location','southoutside');
+    %this_cbar = colorbar('Location','southoutside');
+    colorbar
     set(gca,'FontSize',14);
-    caxis(qus_clims{p_count});
+    %caxis(qus_clims{p_count});
+    clim([a_map-s_map,a_map+s_map])
 
-    placenta.plot_roi(new_ax,roi_poly*1000);
+    % placenta.plot_roi(new_ax,roi_poly*1000);
 
     %%ADDED BY ANDREW
     %Add horizontal lines to indicate limits of inclusion
