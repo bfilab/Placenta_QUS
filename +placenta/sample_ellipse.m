@@ -1,4 +1,4 @@
-function sample_ellipse(in_fid, qus_fid, frame_num, n_frames, n_samps, csv, qus_params, NewCurve)
+function sample_ellipse(in_fid, frame_num, n_frames, n_samps, csv, qus_params, NewCurve)
 % Sample qus parameters along a manually defined line along the curvature
 % of the maternal side of the placenta (convex side)
 %

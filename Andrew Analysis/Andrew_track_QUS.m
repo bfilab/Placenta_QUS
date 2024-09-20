@@ -23,8 +23,8 @@ Alex = true;
 Jonathan = false;
 
 %Go to folder where IQ data is
-data_dir = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
-%data_dir = 'F:\Andrew Markel';
+%data_dir = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
+data_dir = 'F:\Andrew Markel\RUPP Model';
 animal = [36]%[34,36,37,43,44,46,56,57,58];
 day = [18]; %[14,16,18];
 animals = length(animal);
@@ -197,7 +197,7 @@ for a = 1:animals
                     end
 
                     if Ellipse
-                        placenta.sample_ellipse(fid,qus_fid,frame,...
+                        placenta.sample_ellipse(fid,frame,...
                             Nframes,Nsamp,csv_id,qus_params,NewAnnotation);
                     end
                 
