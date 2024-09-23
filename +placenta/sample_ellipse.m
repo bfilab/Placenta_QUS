@@ -1,4 +1,4 @@
-function sample_ellipse(in_fid, frame_num, n_frames, n_samps, csv, qus_params, NewCurve)
+function sample_ellipse(id, rf_id, frame_num, n_frames, n_samps, csv, qus_params, NewCurve)
 % Sample qus parameters along a manually defined line along the curvature
 % of the maternal side of the placenta (convex side)
 %
@@ -22,7 +22,7 @@ function sample_ellipse(in_fid, frame_num, n_frames, n_samps, csv, qus_params, N
 results = readtable(csv);
 
 % define tag to label outputs and file saves
-char_id = convertStringsToChars(in_fid);
+char_id = convertStringsToChars(rf_id);
 if char_id(1:2) == 'ag'
     f_tag = char_id(4:end-12);
     a_tag = char_id(4:8);
@@ -34,7 +34,7 @@ else
 end
 
 % % load the RF echo data and generate the image axes
-load(in_fid);
+load(rf_id);
 [axial_vec, lateral_vec, ~, ~] = placenta.generate_image_axes(rf_data, sysParam, fs*1e6);
 
 % take a single frame for now 
@@ -65,54 +65,6 @@ hold on;
 placenta.plot_roi(gca,roi_poly*1000);
 set(gca, 'FontSize', 16);
 
-% %Check to see if QUS voxel is partially inside polygon for segmentation
-% load(qus_fid,'params','result','all_roi')
-% all_roi_z = all_roi.pos_z(:);
-% all_roi_x = all_roi.pos_x(:);
-% [xm,zm] = meshgrid(all_roi_x,all_roi_z);
-% [in_roi_idx] = inpolygon(xm(:),zm(:),roi_poly(:,1),roi_poly(:,2));
-% all_roi_z2 = all_roi_z + all_roi.len_z;
-% all_roi_x2 = all_roi_x + all_roi.len_x;
-% [xm2,zm2] = meshgrid(all_roi_x2,all_roi_z2);
-% [xm3,zm3] = meshgrid(all_roi_x,all_roi_z2);
-% [xm4,zm4] = meshgrid(all_roi_x2,all_roi_z);
-% in_roi_idx12 = inpolygon(xm2(:),zm2(:),roi_poly(:,1),roi_poly(:,2));
-% in_roi_idx21 = inpolygon(xm3(:),zm3(:),roi_poly(:,1),roi_poly(:,2));
-% in_roi_idx22 = inpolygon(xm4(:),zm4(:),roi_poly(:,1),roi_poly(:,2));
-% 
-% in_roi_idx = in_roi_idx | in_roi_idx12 | in_roi_idx21 | in_roi_idx22;
-% 
-% in_roi_idx = find(in_roi_idx);
-% 
-% %Load an plot esd map
-% esd_map = result{param2idx(params,'Effective Scatterer Diameter')}; % extract the QUS parameter map
-% esd_map = real(esd_map);
-% this_alpha_map = zeros(size(esd_map));
-% this_alpha_map(in_roi_idx) = 0.7;
-% 
-% sub_ax = gca;
-% new_ax = axes;
-% imagesc(new_ax,(all_roi_x+all_roi.len_x/2)*1000,(all_roi_z+all_roi.len_z/2)*1000,...
-%     esd_map*1e6,'AlphaData',this_alpha_map);
-% axis(new_ax,'image');
-% colormap(new_ax,isolum(256,'invert',false));
-% new_ax.Visible = false;
-% colorbar;
-% set(gca,'FontSize',14);
-% 
-% placenta.plot_roi(gca,roi_poly*1000);
-% 
-% new_ax.XLim = sub_ax.XLim;
-% new_ax.YLim = sub_ax.YLim;
-% new_ax.Position = sub_ax.Position;
-% xlabel(new_ax,'');
-% 
-% %ESD statistics to set colorbar limits
-% esd_mean = mean(esd_map(in_roi_idx))*1e6;
-% esd_std = std(esd_map(in_roi_idx))*1e6;
-% clim([esd_mean-esd_std*3 esd_mean+esd_std*3])
-
-
 
 %% Manually draw curves for fitting and sampling
 % draw a line over the bmode image
@@ -124,9 +76,9 @@ if isempty(curve_file) || NewCurve
 else
     curve_data = load(curve_file.name);
     M = curve_data.M;
-    drawpolyline('Position',M.Position);
+    M = drawpolyline('Position',M.Position);
     F = curve_data.F; 
-    drawpolyline('Position',F.Position);
+    F = drawpolyline('Position',F.Position);
 end
 
 %Save image
@@ -246,6 +198,8 @@ Fr_th = linspace(th_start,th_end,r_samps);
 
 %Find the difference vector
 Dr = Mr_points - Fr_points;
+delete(M);
+delete(F);
 
 %% Sample QUS parameters at each distance
 %For each distance along the radius
@@ -255,11 +209,9 @@ for d_i = 1:length(Distance)
 
     Dr_points = Mr_points - d*Dr;
 
-    % if ~mod(d_i,20)
-    %     %hold on;
-    %     %placenta.plot_roi(gca,curve_sampling);
-    %     C_d = drawpolyline('Position',Dr_points','Color','g');
-    % end
+    if ~mod(Distance(d_i)*100,20)
+        drawpolyline('Position',Dr_points','Color','g');
+    end
 
     %Find the relevant points across all frames
     n_el = 0;
@@ -294,8 +246,11 @@ for d_i = 1:length(Distance)
     end
 end
 
+curve_samples.ID(:) = id;
+cid = convertStringsToChars(id);
 % 2-D plot of the ESD sampled along the major axis
 figure; 
+sgtitle(strcat(cid(1:5),cid(7:10),cid(12:13)));
 for q = 1:length(qus_params)
     subplot(3,3,q);
     X = Distance;
@@ -305,7 +260,7 @@ for q = 1:length(qus_params)
     ylabel(qus_params{q});
 end
 
-save_id = strcat(f_tag,'_Ellipse_QUS.csv');
+save_id = strcat('Ellipse_QUS.csv');
 writetable(curve_samples,save_id);
 
 end
