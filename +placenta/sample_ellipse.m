@@ -53,7 +53,7 @@ roi_poly = roi_poly./1000;
 %% Plot the ultrasound image
 % for reference, plot the placenta segmentation on top of the B-mode image
 figure(1); clf;
-set(gcf,'Units','Normalized','Position',[0.2, 0.25, 0.7, 0.5]);
+set(gcf,'Units','Normalized','Position',[0.25, 0.25, 0.5, 0.5]);
 imagesc(lateral_vec, axial_vec, this_bmode, [-60,0]); 
 colormap gray; axis image;
 xlabel('');
@@ -81,16 +81,7 @@ else
     F = drawpolyline('Position',F.Position);
 end
 
-%Save image
-date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
-date_str = strcat(date_str,'-v2');
-save_folder = strcat(date_str,'_Bmode_with_QUS_Curve_Overlay');
-if ~exist(save_folder,"dir")
-    mkdir(save_folder);
-end
-save_name = 'bmode_with_qus_overlay_ESD_curves';
-% saveas(gcf,strcat(save_folder,'\',save_name,'.fig'))
-% saveas(gcf,strcat(save_folder,'\',save_name,'.png'))
+
 
 % Start table listing the parameters at each distance point
 Distance = [0:n_samps]'/n_samps;
@@ -192,9 +183,9 @@ Fr_th = linspace(th_start,th_end,r_samps);
 % C_d = drawpolyline('Position',Fr_points','Color','g');
 
 %% Connect the dots between the maternal and fetal edges
-% for r = 1:r_samps
-%     drawline('Position',[Mr_points(:,r)';Fr_points(:,r)'],'Color','g')
-% end
+for r = 1:r_samps
+    drawline('Position',[Mr_points(:,r)';Fr_points(:,r)'],'Color','g');
+end
 
 %Find the difference vector
 Dr = Mr_points - Fr_points;
@@ -209,8 +200,14 @@ for d_i = 1:length(Distance)
 
     Dr_points = Mr_points - d*Dr;
 
-    if ~mod(Distance(d_i)*100,20)
-        drawpolyline('Position',Dr_points','Color','g');
+    if ~mod(Distance(d_i)*100,50)
+        if Distance(d_i) == 0
+            drawpolyline('Position',Dr_points','Color','y');
+        elseif Distance(d_i) == 0.5
+            drawpolyline('Position',Dr_points','Color','r');
+        elseif Distance(d_i) == 1
+            drawpolyline('Position',Dr_points');
+        end
     end
 
     %Find the relevant points across all frames
@@ -236,7 +233,12 @@ for d_i = 1:length(Distance)
         param_mean = qus_params{q};
         qus_param = results.(param_mean); % take ESD for now
 
-        % sample the params using the indices
+        % sample the params date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
+% date_str = strcat(date_str,'-v2');
+% save_folder = strcat(date_str,'_Curve_Analysis');
+% if ~exist(save_folder,"dir")
+%     mkdir(save_folder);
+% endusing the indices
         sampled_params = qus_param(K);
 
         %Add to the table
@@ -245,6 +247,17 @@ for d_i = 1:length(Distance)
         curve_samples.(param_std)(d_i) = std(sampled_params,0,'all');
     end
 end
+
+%Save image
+date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
+%date_str = strcat(date_str,'-v2');
+save_folder = strcat(date_str,'_Curve_Analysis');
+if ~exist(save_folder,"dir")
+    mkdir(save_folder);
+end
+save_name = 'bmode_with_curve_overlay';
+saveas(gcf,strcat(save_folder,'\',save_name,'.fig'))
+saveas(gcf,strcat(save_folder,'\',save_name,'.png'))
 
 curve_samples.ID(:) = id;
 cid = convertStringsToChars(id);
@@ -259,6 +272,22 @@ for q = 1:length(qus_params)
     xlabel('Sample no. along axis');
     ylabel(qus_params{q});
 end
+
+%Save image
+% 
+save_name = 'QUS_plots';
+saveas(gcf,strcat(save_folder,'\',save_name,'.fig'))
+saveas(gcf,strcat(save_folder,'\',save_name,'.png'))
+
+% figure;
+% X = Distance*100;
+% Y = curve_samples.EffectiveScattererDiameter * 1e6;
+% err = curve_samples.EffectiveScattererDiameter_std *1e6;
+% plot(X,Y,'g');
+% set(gca,'Color','k')
+% %errorbar(X,Y,err);
+% xlabel('Distance (%)');
+% ylabel('ESD (\mum)');
 
 save_id = strcat('Ellipse_QUS.csv');
 writetable(curve_samples,save_id);

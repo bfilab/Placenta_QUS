@@ -1,7 +1,7 @@
 %Andrew Track Ellipse
 %9/20/24
 
-NewAnnotation = false;
+NewAnnotation = true;
 frame = 1; %Frame for B mode data annotation
 Nframes = 40; %Number of frames of data to track
 Nsamp = 100; %Number of distances sampled from maternal to fetal side
@@ -16,9 +16,9 @@ qus_params = {'HKStructureParam',...
     'EffectiveAcousticConcentration', ...
     };
 
-main_dir = 'D:\Andrew Markel\RUPP Model';
+main_dir = 'I:\Andrew Markel\RUPP Model';
 cd(main_dir);
-folders = ["RTG58_GD18_P1"]; %Create list of folders
+folders = ["RTG56_GD18_P5"]; %Create list of folders
 
 new_table = table; %Start a new table to compile data
 
