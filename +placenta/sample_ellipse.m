@@ -1,4 +1,4 @@
-function sample_ellipse(id, rf_id, frame_num, n_frames, n_samps, csv, qus_params, NewCurve)
+function sample_ellipse(id, rf_id, qus_fid, frame_num, n_frames, n_samps, csv, qus_params, NewCurve)
 % Sample qus parameters along a manually defined line along the curvature
 % of the maternal side of the placenta (convex side)
 %
@@ -65,6 +65,53 @@ hold on;
 placenta.plot_roi(gca,roi_poly*1000);
 set(gca, 'FontSize', 16);
 
+%Check to see if QUS voxel is partially inside polygon for segmentation
+load(qus_fid,'params','result','all_roi')
+all_roi_z = all_roi.pos_z(:) + all_roi.len_z;
+all_roi_x = all_roi.pos_x(:) + all_roi.len_x;
+[xm,zm] = meshgrid(all_roi_x,all_roi_z);
+[in_roi_idx] = inpolygon(xm(:),zm(:),roi_poly(:,1),roi_poly(:,2));
+% all_roi_z2 = all_roi_z + all_roi.len_z;
+% all_roi_x2 = all_roi_x + all_roi.len_x;
+% [xm2,zm2] = meshgrid(all_roi_x2,all_roi_z2);
+% [xm3,zm3] = meshgrid(all_roi_x,all_roi_z2);
+% [xm4,zm4] = meshgrid(all_roi_x2,all_roi_z);
+% in_roi_idx12 = inpolygon(xm2(:),zm2(:),roi_poly(:,1),roi_poly(:,2));
+% in_roi_idx21 = inpolygon(xm3(:),zm3(:),roi_poly(:,1),roi_poly(:,2));
+% in_roi_idx22 = inpolygon(xm4(:),zm4(:),roi_poly(:,1),roi_poly(:,2));
+% 
+% in_roi_idx = in_roi_idx | in_roi_idx12 | in_roi_idx21 | in_roi_idx22;
+
+in_roi_idx = find(in_roi_idx);
+
+%Load an plot esd map
+esd_map = result{param2idx(params,'Effective Scatterer Diameter')}; % extract the QUS parameter map
+esd_map = real(esd_map);
+this_alpha_map = zeros(size(esd_map));
+this_alpha_map(in_roi_idx) = 0.7;
+
+sub_ax = gca;
+new_ax = axes;
+imagesc(new_ax,(all_roi_x)*1000,(all_roi_z)*1000,...
+    esd_map*1e6,'AlphaData',this_alpha_map);
+axis(new_ax,'image');
+colormap(new_ax,isolum(256,'invert',false));
+new_ax.Visible = false;
+colorbar;
+set(gca,'FontSize',14);
+
+%placenta.plot_roi(gca,roi_poly*1000);
+
+new_ax.XLim = sub_ax.XLim;
+new_ax.YLim = sub_ax.YLim;
+new_ax.Position = sub_ax.Position;
+xlabel(new_ax,'');
+
+%ESD statistics to set colorbar limits
+% esd_mean = mean(esd_map(in_roi_idx))*1e6;
+% esd_std = std(esd_map(in_roi_idx))*1e6;
+%clim([esd_mean-esd_std*3 esd_mean+esd_std*3])
+clim([20 30])
 
 %% Manually draw curves for fitting and sampling
 % draw a line over the bmode image
@@ -183,9 +230,9 @@ Fr_th = linspace(th_start,th_end,r_samps);
 % C_d = drawpolyline('Position',Fr_points','Color','g');
 
 %% Connect the dots between the maternal and fetal edges
-for r = 1:r_samps
-    drawline('Position',[Mr_points(:,r)';Fr_points(:,r)'],'Color','g');
-end
+% for r = 1:r_samps
+%     drawline('Position',[Mr_points(:,r)';Fr_points(:,r)'],'Color','g');
+% end
 
 %Find the difference vector
 Dr = Mr_points - Fr_points;
@@ -202,11 +249,11 @@ for d_i = 1:length(Distance)
 
     if ~mod(Distance(d_i)*100,50)
         if Distance(d_i) == 0
-            drawpolyline('Position',Dr_points','Color','y');
+            drawpolyline('Position',Dr_points','Color',[1 1 1]);
         elseif Distance(d_i) == 0.5
-            drawpolyline('Position',Dr_points','Color','r');
+            drawpolyline('Position',Dr_points','Color',[0.5 0.5 0.5]);
         elseif Distance(d_i) == 1
-            drawpolyline('Position',Dr_points');
+            drawpolyline('Position',Dr_points','Color',[0 0 0]);
         end
     end
 
@@ -255,7 +302,8 @@ save_folder = strcat(date_str,'_Curve_Analysis');
 if ~exist(save_folder,"dir")
     mkdir(save_folder);
 end
-save_name = 'bmode_with_curve_overlay';
+%save_name = 'bmode_with_curve_overlay';
+save_name = 'bmode_with_esd_curve_overlay';
 saveas(gcf,strcat(save_folder,'\',save_name,'.fig'))
 saveas(gcf,strcat(save_folder,'\',save_name,'.png'))
 
