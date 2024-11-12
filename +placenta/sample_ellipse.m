@@ -128,8 +128,6 @@ else
     F = drawpolyline('Position',F.Position);
 end
 
-
-
 % Start table listing the parameters at each distance point
 Distance = [0:n_samps]'/n_samps;
 curve_samples = table;
