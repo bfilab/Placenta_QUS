@@ -48,28 +48,31 @@ seg_struct(num_frames).surf_roi = [];
 %% 
 % Segment the specified frames
 for f_idx=seg_frames
-    this_rf = rf_data(:,:,f_idx); 
+
+    if f_idx == 1
+        this_rf = rf_data(:,:,f_idx); 
+        
+        % Display the B-mode image
+        bmode_im = 20*log10(abs(hilbert(this_rf)));
+        bmode_im = bmode_im - max(bmode_im(:));
     
-    % Display the B-mode image
-    bmode_im = 20*log10(abs(hilbert(this_rf)));
-    bmode_im = bmode_im - max(bmode_im(:));
-
-    figure(1); clf;
-    imagesc(lateral_vec,axial_vec,bmode_im,[-45, 0]);
-    colormap gray;
-    axis image;
-
-    % Segment the placenta first
-    p_roi = drawpolygon(gca,'Color','r');
-
-    % Segment the skin surface
-    surf_roi = drawpolyline(gca,'Color','y');
-
-    % To make things easier later, interpolate the points from the surface
-    % segmentation over the number of A-lines
-    s_points = surf_roi.Position;
-    s_interp = interp1(s_points(:,1),s_points(:,2),lateral_vec,'linear','extrap');
-    surf_roi.Position = [lateral_vec(:), s_interp(:)];
+        figure(1); clf;
+        imagesc(lateral_vec,axial_vec,bmode_im,[-45, 0]);
+        colormap gray;
+        axis image;
+    
+        % Segment the placenta first
+        p_roi = drawpolygon(gca,'Color','r');
+    
+        % Segment the skin surface
+        surf_roi = drawpolyline(gca,'Color','y');
+    
+        % To make things easier later, interpolate the points from the surface
+        % segmentation over the number of A-lines
+        s_points = surf_roi.Position;
+        s_interp = interp1(s_points(:,1),s_points(:,2),lateral_vec,'linear','extrap');
+        surf_roi.Position = [lateral_vec(:), s_interp(:)];
+    end
 
     seg_struct(f_idx).p_roi = p_roi;
     seg_struct(f_idx).surf_roi = surf_roi;
