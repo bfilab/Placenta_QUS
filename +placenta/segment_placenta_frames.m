@@ -60,6 +60,7 @@ for f_idx=seg_frames
         imagesc(lateral_vec,axial_vec,bmode_im,[-45, 0]);
         colormap gray;
         axis image;
+        title(sprintf('Frame %i',f_idx));
     
         % Segment the placenta first
         p_roi = drawpolygon(gca,'Color','r');

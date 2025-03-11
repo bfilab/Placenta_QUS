@@ -24,11 +24,11 @@ function qus_processing(in_fid,qus_frames,qus_save_str)
 
 close all; clc;
 
-[save_folder,~,~] = fileparts(in_fid);  % the results in the same folder as the RF data
-if isempty(save_folder)
-    % Assume data should be saved in current working directory
-    save_folder = cd;
-end
+% [save_folder,~,~] = fileparts(in_fid);  % the results in the same folder as the RF data
+% if isempty(save_folder)
+%     % Assume data should be saved in current working directory
+%     save_folder = cd;
+% end
 
 
 % in_fid = 'RTG_4_808_2020-05-28-10-49-53_RF_Data.mat';
@@ -49,8 +49,8 @@ adaptive_bw_thresh = 6; % -dB threshold for selecting adaptive bandwidth
 calib_phantom = 18; % 15 or 18 (15 has artifacts, best not to use for now)
 
 % Default file name for QUS results contains the processing date
-%date_str = datestr(datetime,'yyyy-mm-dd');
-%qus_save_str = sprintf('qus_results_%s',date_str);
+date_str = datestr(datetime,'yyyy-mm-dd');
+qus_save_str = sprintf('qus_results_%s',date_str);
 
 % cd('D:\GE_Data_for_Processing');
 % cd('E:\Documents\SUNY_LN\GE_Data_for_Processing');
@@ -59,7 +59,7 @@ calib_phantom = 18; % 15 or 18 (15 has artifacts, best not to use for now)
 % edit this as needed.
 % toolbox_path = ['C:\Users\tlye\OneDrive - Riverside Research\',...
 %     'Documents\MATLAB\BSC Toolbox'];
-toolbox_path = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
+toolbox_path = 'D:\Andrew\Placenta_QUS\BSC Toolbox';
 %toolbox_path = 'E:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 % toolbox_path = 'C:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 
@@ -69,7 +69,7 @@ addpath(genpath(toolbox_path));
 
 % Set the folder containing all of the calibration datasets
 %ref_dir = 'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placenta\Calibration_Data';
-ref_dir = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Phantom Data\Calibration_Data'
+ref_dir = 'D:\Andrew\Calibration_Data';
 
 % Get a list of the reference datasets
 [ref_data_list, ref_data_header] = placenta.get_reference_data_list(ref_dir);
@@ -83,9 +83,9 @@ if isinf(qus_frames)
     qus_frames = 1:num_rf_frames;
 end
 
-if length(qus_frames) > 1
-    error('Can only process single frames for now');
-end
+% if length(qus_frames) > 1
+%     error('Can only process single frames for now');
+% end
 
 % Ensure all frames indices for processing fall within the range of
 % available frames
@@ -228,7 +228,7 @@ params = {'HK Structure Param',...
 % Using the sample data acquisition parameters and the point of the tissue
 % surface closest to the transducer, select the appropriate reference
 % dataset
-samp_surf_seg = samp_data.seg_struct(qus_frames).surf_roi.Position;
+samp_surf_seg = samp_data.seg_struct(1).surf_roi.Position;
 samp_surf = min(samp_surf_seg(:,2)); % least distance from transducer to sample surface
 force_samp_surf = 9; % Set the sample surface to 9mm to surface calibration data where surface is at 8mm
 ref_fname = placenta.select_ref_data(ref_data_list,samp_data.sysParam,calib_phantom,force_samp_surf);
@@ -477,8 +477,8 @@ for f_idx=1:length(qus_frames)
                 result{param2idx(params,'HK_s')}(k,i,j) = s;
                 result{param2idx(params,'HK_omega')}(k,i,j) = omega;
                 
-                a = 1;
-                
+%                a = 1;
+%                
 %                 % Plot the histogram with the pdf fits
 %                     figure(900); clf;
 %                     env_hist = histogram(samp.env_sub_vol(:),'NumBins',70,'Normalization','probability');
@@ -500,7 +500,7 @@ for f_idx=1:length(qus_frames)
 %                         'Nak Omega', scale_factor; 'ROI X',roi.pos_x*1000; 
 %                         'ROI Z',roi.pos_z*1000}
 %                     
-                a = 1;
+%                a = 1;
             end
         end
     end
@@ -556,15 +556,17 @@ for f_idx=1:length(qus_frames)
     end
     
     %save_results_str = sprintf('%s\\%s',save_folder,qus_save_str);
-    save_results_str = qus_save_str;
+    %save_results_str = sprintf('%s\\%s_%.3i', save_folder, qus_save_str, f_idx);
+    save_results_str = sprintf('%s_%.3i', qus_save_str, f_idx);
     save(save_results_str,'result','params','fit_freq', ...
     'min_bw','max_bw','all_roi','all_roi_idx','do_adaptive_bw', ...
     'adaptive_bw_thresh','-v7.3');
     
         %save_fig_str = sprintf('%s\\all_param_maps_corrected',save_folder);
-        save_fig_str = 'all_param_maps_corrected'
+        save_fig_str = 'all_param_maps_corrected';
         saveas(gcf,save_fig_str,'fig');
 
     
         cd(top_dir);
+end
 end
