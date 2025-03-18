@@ -12,26 +12,30 @@ Segment = false;
 ProcessQUS = true; 
 Burr = false;
 OverlayQUS = false;
-Compile = false;
+CompileOne = true;
+CompileMultiple = false;
 Morphology = false;
 
 
 %Go to folder where IQ data is
 %data_dir = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
 data_dir = 'D:\Andrew\Preeclampsia Model';
-animal = [80]; %[34,36,37,43,44,46,56,57,58]; %[11,34,36,37,43,44];
+animal = [81]; %[34,36,37,43,44,46,56,57,58]; %[11,34,36,37,43,44];
 day = [18]; %[14,16,18];
 animals = length(animal);
 days = length(day);
-placentas = [1];
+placentas = [1:2];
 
 %Initialize cell arrays
-%fid_cell_array = cell(animals*days*placentas,1);
-%id_cell_array = cell(animals*days*placentas,1);
+fid_cell_array = {};
+id_cell_array = {};
+qus_fid_array = {};
+qus_frames = [];
 %date_str = datestr(datetime,'yyyy-mm-dd');
 date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
 %qus_fid = [convertCharsToStrings(dir('ag_qus_results*').name)]
-qus_fid = [convertCharsToStrings(['test_qus_results_',date_str])];
+qus_fid = [convertCharsToStrings(['ag_qus_results_',date_str])];
+%qus_fid = "test_qus_results_2025-03-11";
 %qus_fid = ["qus_results_2023-07-21.mat","qus_results_2023-12-22.mat"];
 %qus_fid = ["qus_results_2023-07-21.mat"];
 %qus_fid = ["qus_results_2023-07-21.mat"];
@@ -41,7 +45,7 @@ qus_fid = [convertCharsToStrings(['test_qus_results_',date_str])];
 %qus_fid = ["qus_results_2023-03-27.mat","qus_results_2023-05-08.mat",...
 %     "qus_results_2023-05-25.mat","qus_results_2023-05-30.mat"];
 %qus_fid_array = qus_fid ;
-qus_fid_array = [];
+
 %Counter for number of id's
 count = 0
 
@@ -70,35 +74,34 @@ for a = 1:animals
                 
                 %Count and ID the sample
                 count = count + 1
-                id = strcat("RTG",num2str(animal(a)),num2str(p),"_",...
-                    num2str(day(d)),"_",num2str(Nframes))
+                % id = strcat("RTG",num2str(animal(a)),num2str(p),"_",...
+                %     num2str(day(d)),"_",num2str(Nframes))
+                id = strcat("ag_RTG",num2str(animal(a)),"_GD",...
+                num2str(day(d)),"_P",num2str(p));
                 
                 
                 %Skip if there is alex data already
-                rf_files = dir("ag_RTG*");
-                if ~isempty(rf_files)
-                    %Add to cell array index
-                    qus_files = dir("ag_qus*");
-                    qus_fid =  convertCharsToStrings(qus_files(1).name);
-                    qus_fid_array = [qus_fid_array, ...
-                       qus_fid];
-                    fid = rf_files(1).name;
-                    fid_cell_array(count) = {strcat(placenta_dir,"\",fid)};
-                    id_cell_array(count) = {id};
-                else
-                    %Add to cell array index
-                    fid = strcat(id,'_RF.mat');
-                    fid_cell_array(count) = {strcat(placenta_dir,"\",fid)};
-                    id_cell_array(count) = {id};
-                    % qus_files = dir("test_qus*");
-                    % qus_fid =  convertCharsToStrings(qus_files(1).name);
-                    qus_fid_array = [qus_fid_array, ...
-                       qus_fid];
-                end
+                % rf_files = dir("ag_RTG*");
+                % if ~isempty(rf_files)
+                %     %Add to cell array index
+                %     qus_files = dir("ag_qus*");
+                %     qus_fid =  convertCharsToStrings(qus_files(1).name);
+                %     qus_fid_array = [qus_fid_array, ...
+                %        qus_fid];
+                %     fid = rf_files(1).name;
+                %     fid_cell_array(count) = {strcat(placenta_dir,"\",fid)};
+                %     id_cell_array(count) = {id};
+                % else
+                %Add to cell array index
+                %fid = strcat(id,'_RF.mat');
+
+                % end
                 
                 if ProcessIQ
                     %Compile RF data and save name of .mat file
-                    placenta.iq2rf(id,Nframes);
+                    fid = placenta.iq2rf(id,Nframes);
+                else
+                    fid = strcat(id,'_rf_data.mat');
                 end
                 
                 if Segment
@@ -107,16 +110,38 @@ for a = 1:animals
                     %seg = placenta.segment_placenta_frames(fid,frame);
                 end
                 
-                for f = frames
-                    if ProcessQUS
-                        %Run the QUS
-                        if Burr
-                            placenta.qus_processing_Burr(fid,f,qus_fid);
-                        else
-                            placenta.qus_processing(fid,f,qus_fid);
-                        end
+                if ProcessQUS
+                    %Run the QUS
+                    if Burr
+                        placenta.qus_processing_Burr(fid,frames,qus_fid);
+                    else
+                        placenta.qus_processing(fid,frames,qus_fid);
                     end
-                    
+                end
+
+                qus_files = dir(strcat(qus_fid,'*'));
+                Nfiles = length(qus_files);
+                this_qus_fid_array = {};
+                this_fid_cell_array = {};
+                this_id_cell_array = {};
+                this_qus_fid_array(1:Nfiles) = {qus_files.name};
+                this_fid_cell_array(1:Nfiles) = {strcat(placenta_dir,"\",fid)};
+                this_id_cell_array(1:Nfiles) = {id};
+
+
+                if CompileOne
+                    placenta.compile_qus_results(this_qus_fid_array,this_fid_cell_array,this_id_cell_array,frames);
+                end
+
+                if CompileMultiple
+                    qus_i = length(qus_fid_array);
+                    qus_fid_array(qus_i+1:qus_i+Nfiles) = this_qus_fid_array;
+                    fid_cell_array(qus_i+1:qus_i+Nfiles) = this_fid_cell_array;
+                    id_cell_array(qus_i+1:qus_i+Nfiles) = this_id_cell_array;
+                    qus_frames(qus_i+1:qus_i+Nfiles) = frames;
+                end
+                
+                for f = frames
                     if OverlayQUS
                         placenta.plot_bmode_qus_overlay(day(d),qus_fid,f);
                     end
@@ -127,13 +152,13 @@ for a = 1:animals
 end
 
 %Compile the results
-if Compile
+if CompileMultiple
     cd(data_dir);
-    placenta.compile_qus_results(qus_fid_array,fid_cell_array,id_cell_array,Nframes);
+    placenta.compile_qus_results(qus_fid_array,fid_cell_array,id_cell_array,qus_frames);
 end
 
 if Morphology
     cd(data_dir);
-    compile_roi_morphology(qus_fid_array,fid_cell_array,id_cell_array,Nframes);
+    compile_roi_morphology(qus_fid_array,fid_cell_array,id_cell_array,qus_frames);
 end
 %Save cell arrays?

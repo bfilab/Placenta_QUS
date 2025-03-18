@@ -19,6 +19,6 @@ for b_idx=1:length(all_bmode)
     del_mm = params.depth_offset; % store separately, just because 
 
     % Save the data to a .mat file
-    save_fid = sprintf('%s_RF',id);
+    save_fid = sprintf('%s_RF.mat',id);
     save(save_fid,'rf_data','fs','del_mm','params','sysParam','-v7.3','-nocompression');
 end

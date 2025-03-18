@@ -194,7 +194,6 @@ Mr_th = linspace(th_start,th_end,r_samps);
 %C_d = drawpolyline('Position',Mr_points','Color','g');
 
 %% Fit an ellipse to the arc on the fetal side
-%Fit a circle to the arc on the maternal side
 X_f = F.Position(:,1); Y_f = F.Position(:,2);
 [F_fit] = placenta.fit_ellipse(X_f, Y_f)
 [F_points] = generate_ellipse(F_fit,th);
@@ -272,42 +271,42 @@ for d_i = 1:length(Distance)
         end
     end
 
-%     %Find the relevant points across all frames
-%     n_el = 0;
-%     K = [];
-%     for f_i = 1:n_frames
-%         results_i = results(results.YCoord == f_i,:);
-%         % find the x and z coordinates, assuming that a single frame is stored in csv file
-%         roi_pts = [results.XCoord, results.ZCoord]; % x and z respectively
-%         [k, dist] = dsearchn(roi_pts, Dr_points'./1000);
-% 
-%         %Shift the number of elements by the size of the previous frame
-%         k = k + n_el;
-%         K = [K;k];
-% 
-%         %Add the current frame element total to the running total
-%         n_el = n_el + size(results_i,1);
-%     end
-% 
-%     %Loop through QUS parameters and generate a file listing the values for
-%     %each parameter at each point in the line.
-%     for q = 1:length(qus_params)
-%         param_mean = qus_params{q};
-%         qus_param = results.(param_mean); % take ESD for now
-% 
-%         % sample the params date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
-% % date_str = strcat(date_str,'-v2');
-% % save_folder = strcat(date_str,'_Curve_Analysis');
-% % if ~exist(save_folder,"dir")
-% %     mkdir(save_folder);
-% % endusing the indices
-%         sampled_params = qus_param(K);
-% 
-%         %Add to the table
-%         curve_samples.(param_mean)(d_i) = mean(sampled_params,'all');
-%         param_std = strcat(param_mean,'_std');
-%         curve_samples.(param_std)(d_i) = std(sampled_params,0,'all');
-%     end
+    %Find the relevant points across all frames
+    n_el = 0;
+    K = [];
+    for f_i = 1:n_frames
+        results_i = results(results.YCoord == f_i,:);
+        % find the x and z coordinates, assuming that a single frame is stored in csv file
+        roi_pts = [results.XCoord, results.ZCoord]; % x and z respectively
+        [k, dist] = dsearchn(roi_pts, Dr_points'./1000);
+
+        %Shift the number of elements by the size of the previous frame
+        k = k + n_el;
+        K = [K;k];
+
+        %Add the current frame element total to the running total
+        n_el = n_el + size(results_i,1);
+    end
+
+    %Loop through QUS parameters and generate a file listing the values for
+    %each parameter at each point in the line.
+    for q = 1:length(qus_params)
+        param_mean = qus_params{q};
+        qus_param = results.(param_mean);
+
+        % sample the params date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
+% date_str = strcat(date_str,'-v2');
+% save_folder = strcat(date_str,'_Curve_Analysis');
+% if ~exist(save_folder,"dir")
+%     mkdir(save_folder);
+% endusing the indices
+        sampled_params = qus_param(K);
+
+        %Add to the table
+        curve_samples.(param_mean)(d_i) = mean(sampled_params,'all');
+        param_std = strcat(param_mean,'_std');
+        curve_samples.(param_std)(d_i) = std(sampled_params,0,'all');
+    end
 end
 
 %Save image

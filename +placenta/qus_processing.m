@@ -49,8 +49,8 @@ adaptive_bw_thresh = 6; % -dB threshold for selecting adaptive bandwidth
 calib_phantom = 18; % 15 or 18 (15 has artifacts, best not to use for now)
 
 % Default file name for QUS results contains the processing date
-date_str = datestr(datetime,'yyyy-mm-dd');
-qus_save_str = sprintf('qus_results_%s',date_str);
+% date_str = datestr(datetime,'yyyy-mm-dd');
+% qus_save_str = sprintf('qus_results_%s',date_str);
 
 % cd('D:\GE_Data_for_Processing');
 % cd('E:\Documents\SUNY_LN\GE_Data_for_Processing');
@@ -122,12 +122,26 @@ roi.o_x = 75;
 roi.o_y = 0;
 roi.o_z = 75;
 
+% find the bounds of placenta segmentation mask and only compute QUS parameters in this region to reduce processing time
+x_z_values = samp_data.seg_struct(1).p_roi.Position; % take one segmentation mask as they are all the same [x, z]
+x_min = min(x_z_values(:, 1)) - 2; % include an offset for safety
+x_max = max(x_z_values(:, 1)) + 2;
+z_min = min(x_z_values(:, 2)) - 2;
+z_max = max(x_z_values(:, 2)) + 2;
+
+% portion of frame to process, all in [m]
+% set init_z and end_z and init_x and end_x to be the upper/lower bounds of placenta segmentation mask + offset found earlier
+roi.init_z = z_min/1000; % this is the z-axis offset/starting point, will be adjusted based on the sample surface location
+roi.end_z = z_max/1000;
+roi.init_x = x_min/1000;
+roi.end_x = x_max/1000;
+
 % Portion of the image to process
 % All need to be in [m], hence the division by 1000 of the axes vectors
-roi.init_z = axial_vec(1)/1000; % Will be adjusted based on the sample surface location
-roi.end_z = axial_vec(end)/1000;
-roi.init_x = lateral_vec(1)/1000;
-roi.end_x = lateral_vec(end)/1000;
+% roi.init_z = axial_vec(1)/1000; % Will be adjusted based on the sample surface location
+% roi.end_z = axial_vec(end)/1000;
+% roi.init_x = lateral_vec(1)/1000;
+% roi.end_x = lateral_vec(end)/1000;
 
 % Set these to only process a sub-region of the full image volume.
 % If you just want to process the entire image volume, do not set these
@@ -235,7 +249,7 @@ ref_fname = placenta.select_ref_data(ref_data_list,samp_data.sysParam,calib_phan
 
 
 % Set the start of the processing region to the sample surface location
-roi.init_z = samp_surf/1000; % needs to be in [m]
+%roi.init_z = samp_surf/1000; % needs to be in [m]
 % roi.init_z = 13e-3; % start somewhere in the tissue for debugging
 
 % "loadData" formats your data into a struct used for this code
@@ -377,7 +391,8 @@ for f_idx=1:length(qus_frames)
                 % Sample
                 [samp.sub_vol,samp.roi_idx] = getROI(samp,roi);
                 result{param2idx(params,'XCoord')}(k,i,j) = mean(samp.sub_vol.x);
-                result{param2idx(params,'YCoord')}(k,i,j) = mean(samp.sub_vol.y);
+                % result{param2idx(params,'YCoord')}(k,i,j) = mean(samp.sub_vol.y);
+                result{param2idx(params,'YCoord')}(k,i,j) = this_qus_frame;
                 result{param2idx(params,'ZCoord')}(k,i,j) = mean(samp.sub_vol.z);
 
                 % Get Sample Surface
@@ -511,49 +526,49 @@ for f_idx=1:length(qus_frames)
 
     %% Plot the parameter maps
 
-    params2plot = {'HK Structure Param',...
-        'HK Scatterer Clustering Param',...
-        'Nak Shape Param',...
-        'Nak Scale Factor',...
-        'Spectral Slope',...
-        'Intercept',...
-        'Midband Fit', ...
-        'Effective Scatterer Diameter', ...
-        'Effective Acoustic Concentration'};
-
-    title_labels = {['HK Structure Parameter (',char(954),')'],...
-        ['HK Scatterer Clustering Parameter (',char(945),' (log))'],...
-        'Nak Shape Param (m)',... % note: m is not meters; just the symbol m
-        ['Nak Scale Factor (',char(937),' (log(mV^2))'],...
-        'Spectral Slope (dB/sr/m/MHz)',...
-        'Intercept (dB/sr/m)',...
-        'Midband Fit (dB/sr/m)',...
-        'Effective Scatterer Diameter (um)',...
-        'Acoustic Concentration (dB/m^3)',...
-        };
-
-    figure(2);
-    for i = 1:length(params2plot)
-
-        % Get parameter name
-        param_fname = params2plot{i};
-        param_title = title_labels{i};
-
-        % Get coordinates
-        x = result{param2idx(params,'XCoord')};
-        x = x(1,:)*1e3;
-        z = result{param2idx(params,'ZCoord')};
-        z = z(:,1)*1e3;
-
-        subplot(3,3,i)
-        param_map = result{param2idx(params,params2plot{i})};
-        param_map = convertUnits(param_map,param_fname);
-        imagesc(x,z,param_map);
-        title(param_title);
-        colorbar;
-        axis image;
-
-    end
+    % params2plot = {'HK Structure Param',...
+    %     'HK Scatterer Clustering Param',...
+    %     'Nak Shape Param',...
+    %     'Nak Scale Factor',...
+    %     'Spectral Slope',...
+    %     'Intercept',...
+    %     'Midband Fit', ...
+    %     'Effective Scatterer Diameter', ...
+    %     'Effective Acoustic Concentration'};
+    % 
+    % title_labels = {['HK Structure Parameter (',char(954),')'],...
+    %     ['HK Scatterer Clustering Parameter (',char(945),' (log))'],...
+    %     'Nak Shape Param (m)',... % note: m is not meters; just the symbol m
+    %     ['Nak Scale Factor (',char(937),' (log(mV^2))'],...
+    %     'Spectral Slope (dB/sr/m/MHz)',...
+    %     'Intercept (dB/sr/m)',...
+    %     'Midband Fit (dB/sr/m)',...
+    %     'Effective Scatterer Diameter (um)',...
+    %     'Acoustic Concentration (dB/m^3)',...
+    %     };
+    % 
+    % figure(2);
+    % for i = 1:length(params2plot)
+    % 
+    %     % Get parameter name
+    %     param_fname = params2plot{i};
+    %     param_title = title_labels{i};
+    % 
+    %     % Get coordinates
+    %     x = result{param2idx(params,'XCoord')};
+    %     x = x(1,:)*1e3;
+    %     z = result{param2idx(params,'ZCoord')};
+    %     z = z(:,1)*1e3;
+    % 
+    %     subplot(3,3,i)
+    %     param_map = result{param2idx(params,params2plot{i})};
+    %     param_map = convertUnits(param_map,param_fname);
+    %     imagesc(x,z,param_map);
+    %     title(param_title);
+    %     colorbar;
+    %     axis image;
+    % 
+    % end
     
     %save_results_str = sprintf('%s\\%s',save_folder,qus_save_str);
     %save_results_str = sprintf('%s\\%s_%.3i', save_folder, qus_save_str, f_idx);
@@ -563,8 +578,8 @@ for f_idx=1:length(qus_frames)
     'adaptive_bw_thresh','-v7.3');
     
         %save_fig_str = sprintf('%s\\all_param_maps_corrected',save_folder);
-        save_fig_str = 'all_param_maps_corrected';
-        saveas(gcf,save_fig_str,'fig');
+        % save_fig_str = 'all_param_maps_corrected';
+        % saveas(gcf,save_fig_str,'fig');
 
     
         cd(top_dir);
