@@ -3,7 +3,7 @@
 
 NewAnnotation = false;
 frame = 1; %Frame for B mode data annotation
-Nframes = 2; %Number of frames of data to track
+Nframes = 40; %Number of frames of data to track
 Nsamp = 100; %Number of distances sampled from maternal to fetal side
 qus_params = {'HKStructureParam',...
     'HKScattererClusteringParam',...
@@ -16,10 +16,10 @@ qus_params = {'HKStructureParam',...
     'EffectiveAcousticConcentration', ...
     };
 
- main_dir = 'I:\Andrew Markel\Ultrasound Data';
+ main_dir = 'F:\Andrew Markel\Ultrasound Data';
 %main_dir = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
 cd(main_dir);
-folders = ["RTG80_GD18_P1"]; %Create list of folders
+folders = ["RTG80_GD18_P4"]; %Create list of folders
 
 new_table = table; %Start a new table to compile data
 
