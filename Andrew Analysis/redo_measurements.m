@@ -1,10 +1,10 @@
 %Edit and add lines to ROI
 
 %Define image data
-image_dir = "D:\Andrew\Placenta Histology";
+image_dir = "D:\Andrew\UMB 2025\Placenta Histology";
 %id_list = ["RTG34-2","RTG36-9","RTG37-7","RTG43-2",...
 %     "RTG44-3","RTG46-4","RTG56-3","RTG57-2","RTG58-2"];
-id_list = ["RTG58-3"];
+id_list = ["RTG80-1"];
 %cond = "Control";
 n_id = length(id_list);
 
@@ -86,6 +86,7 @@ for i = 1:n_id
 
         %Save new figure
         saveas(this_fig,f_name);
+        close(this_fig);
     end
     
     %Save new table

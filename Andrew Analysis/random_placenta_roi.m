@@ -20,7 +20,7 @@ ry = 200/py;
 n_roi = 5;
 
 %Define image data
-image_dir = "D:\Andrew\Placenta Histology";
+image_dir = "D:\Andrew\UMB 2025\Placenta Histology";
 % id_list = ["RTG34-1","RTG36-4","RTG37-6","RTG43-1","RTG44-2","RTG46-2",...
 %     "RTG56-1","RTG57-1","RTG58-1"];
 id_list = ["RTG80-1"];
@@ -53,7 +53,7 @@ for i = 1:n_id
     im_H = im_info.Height;
     im_W = im_info.Width;
     read_start = datetime;
-    im = imread(im_dir,"PixelRegion",{[1 im_H],[1 im_W/2]});
+    im = imread(im_dir,"PixelRegion",{[1 im_H/2],[1 im_W/2]});
     read_end = datetime;
     read_time = read_end - read_start
     im_m = size(im,1);
@@ -91,7 +91,7 @@ for i = 1:n_id
         
         %Chorionic region = Placenta draw & Chorionic draw
         chorion_roi = intersect(placenta_roi,chorion_shape);
-        figure;
+        figure(2);
         imshow(im);
         hold on;
         plot(chorion_roi);
@@ -99,7 +99,7 @@ for i = 1:n_id
         
         %Junctional region = Placenta draw & Junctional draw
         junctional_roi = intersect(placenta_roi,junctional_shape);
-        figure;
+        figure(3);
         imshow(im);
         hold on;
         plot(junctional_roi);
@@ -107,7 +107,7 @@ for i = 1:n_id
         
         %Labyrinth region = Plancenta draw & ~Junctional draw & ~Chorionic draw
         labyrinth_roi = xor(xor(placenta_roi,chorion_roi),junctional_roi);
-        figure;
+        figure(4);
         imshow(im);
         hold on;
         plot(labyrinth_roi);
@@ -115,6 +115,7 @@ for i = 1:n_id
     
         %Save ROI
         save(seg_save_name,"placenta_roi","junctional_roi","labyrinth_roi","chorion_roi");
+        close(2:4)
     else
         %Load the prexisting ROI
         load(seg_save_name);
@@ -190,7 +191,7 @@ for i = 1:n_id
                         im_roi = im(rand_i:rand_i2,rand_j:rand_j2,:);
 
                         %Diplay region of image
-                        figure;
+                        figure(2);
                         imshow(im_roi);
                         title(['Junctional Zone ',num2str(j+1)]);
 
@@ -212,6 +213,7 @@ for i = 1:n_id
                         figure(1)
                         delete(rp);
                         rp = plot(roi,'FaceColor',"b",'FaceAlpha',0.5);
+                        close(2);
                     end
                 elseif inLabyrinth
                     if l == n_roi
@@ -222,7 +224,7 @@ for i = 1:n_id
                         im_roi = im(rand_i:rand_i2,rand_j:rand_j2,:);
 
                         %Diplay region of image
-                        figure;
+                        figure(2);
                         imshow(im_roi);
                         title(['Labyrinth Zone ',num2str(l+1)]);
 
@@ -244,6 +246,7 @@ for i = 1:n_id
                         figure(1)
                         delete(rp);
                         rp = plot(roi,'FaceColor',"g",'FaceAlpha',0.5);
+                        close(2);
                     end
                 elseif inChorion
                     if c == n_roi
@@ -254,7 +257,7 @@ for i = 1:n_id
                         im_roi = im(rand_i:rand_i2,rand_j:rand_j2,:);
 
                         %Diplay region of image
-                        figure;
+                        figure(2);
                         imshow(im_roi);
                         title(['Chorionic Plate ',num2str(c+1)]);
 
@@ -276,6 +279,7 @@ for i = 1:n_id
                         figure(1)
                         delete(rp);
                         rp = plot(roi,'FaceColor',"y",'FaceAlpha',0.5);
+                        close(2);
                     end
                 else
                     %If the ROI doesn't fit completely in any of the regions 
@@ -439,7 +443,7 @@ function [distTable] = measureDist(imData, region, n, id, cond, dx, dy)
     title_str = strcat(region,' ',num2str(n));
 
     %Diplay region of image
-    figure;
+    figure(2);
     imshow(imData);
     title(title_str);
 
@@ -475,332 +479,6 @@ function [distTable] = measureDist(imData, region, n, id, cond, dx, dy)
     saveas(gcf,save_str);
     
     distTable = table(ID, Type, Region, Number, Measurement);
+    close(2);
 end
-
-function [distTable] = measureFft(imData, region, id, cond)
-    
-    ShowROIs = true;
-
-    %Function to begin measuring lines on the specified image
-    %The number of pixes in one dimension
-    dy = size(imData,1);
-    dx = size(imData,2);
-    %Spatial sampling frequency
-    fs=1/0.22;
-    %Spatial vector
-    sy = 0:(1/fs):((dy-1)/fs);
-    sx = 0:(1/fs):((dx-1)/fs);
-    G = rgb2gray(imData);
-
-    %Generate fourier transform
-    F = fft2(G);
-    F_shift = fftshift(F);
-    %frequency vector
-    fy = (0:dy-1)*(fs/dy);
-    fx = (0:dx-1)*(fs/dx);
-    %Centered frequency vector
-    fyshift = (-dy/2:dy/2-1)*fs/dy;
-    fxshift = (-dx/2:dx/2-1)*fs/dx;
-
-    % %Compute padded example
-    % %The number of pixels to pad
-    % d_pad = d*10;
-    % %New spatial vector
-    % s_pad = 0:(1/fs):((d_pad-1)/fs);
-    % %Pad array
-    % Gpad = padarray(G,[d_pad,d_pad],0,'both');
-    % %Fourier transform
-    % Fpad = fft2(Gpad);
-    % %Compute axes
-    % f_pad = (0:d_pad-1)*(fs/d_pad);
-    % fshift_pad = (-d_pad/2:d_pad/2-1)*fs/d_pad;
-    % 
-    % %Compute zero padded box of same size to negate effects of zero padding
-    % B = ones(d).*double(max(G,[],'all'));
-    % Bpad = padarray(B,[d_pad,d_pad],0,'both');
-    % FBpad = fft2(Bpad);
-    % Fdiff = Fpad - FBpad;
-
-    if ShowROIs
-        %Show original
-        figure;  
-        imagesc(sx,sy,G);
-        colormap gray
-        axis image
-        xlabel('(\mum)');
-        ylabel('(\mum)');
-
-        figure;
-        imagesc(fxshift,fyshift,abs(F_shift)); 
-        clim([0 max(abs(F),[],'all')/100]);
-        xlabel('Spatial Frequency (\mum^{-1})');
-        ylabel('Spatial Frequency (\mum^{-1})');
-        
-        % %Show padded
-        % figure; 
-        % imagesc(s_pad,s_pad,Gpad);
-        % colormap gray
-        % xlabel('(\mum)');
-        % ylabel('(\mum)');
-        % 
-        % figure;
-        % imagesc(fshift_pad,fshift_pad,fftshift(abs(Fpad))); 
-        % clim([0 max(abs(Fpad),[],'all')/100]);
-        % xlabel('Spatial Frequency (\mum^{-1})');
-        % ylabel('Spatial Frequency (\mum^{-1})');
-        % 
-        % %Show padded box
-        % figure; 
-        % imagesc(s_pad,s_pad,Bpad);
-        % colormap gray
-        % xlabel('(\mum)');
-        % ylabel('(\mum)');
-        % 
-        % figure;
-        % imagesc(fshift_pad,fshift_pad,fftshift(abs(FBpad))); 
-        % clim([0 max(abs(FBpad),[],'all')/1000]);
-        % xlabel('Spatial Frequency (\mum^{-1})');
-        % ylabel('Spatial Frequency (\mum^{-1})');
-        % 
-        % %Plot difference of spectra
-        % figure;
-        % imagesc(s_pad,s_pad,ifft2(Fdiff));
-        % colormap gray
-        % xlabel('(\mum)');
-        % ylabel('(\mum)');
-        % 
-        % figure; 
-        % imagesc(fshift_pad,fshift_pad,fftshift(abs(Fdiff))); 
-        % clim([0 max(abs(FBpad),[],'all')/1000]);
-        % xlabel('Spatial Frequency (\mum^{-1})');
-        % ylabel('Spatial Frequency (\mum^{-1})');
-
-    end
-
-    %Minimum scatterer diameter
-    d_min = 20;
-    d_max = 30;
-    %Index of corresponding spatial frequency
-    ix_min = find_index(fx,1/d_min);
-    iy_min = find_index(fy,1/d_min);
-    ix_max = find_index(fx,1/d_max);
-    iy_max = find_index(fy,1/d_max);
-    %[~,ind] = min(abs(f-1/a_min));
-    
-    %Plot range of fourier transform within the corresponding frequency
-    fx_range = fx(ix_max:ix_min);
-    fy_range = fy(iy_max:iy_min);
-    F_range = fft_freq_avg(F,ix_min,ix_max);
-    % F1_range = abs(F(1,2:ind)); %Horizontal axis
-    % F2_range = abs(F(2:ind,1)); %Vertical axis
-    %Excluding the DC value represented at frequency = 0 (index = 1),
-    ind_max = islocalmax(F_range);
-    
-
-    %Calculate local maxima within this range to identify key sizes
-
-    %Remove local max if it is below a threshold
-    %thresh = abs(F(1,1))*0.01
-    % for i = 1:length(ind_max)
-    %     if ~ind_max(i)
-    %         continue
-    %     else
-    %         if F_range(i) < thresh
-    %             ind_max(i) = 0;
-    %         end
-    %     end
-    % end
-
-    % %Calculate local maxima within this range to identify key sizes
-    % ind_max1 = islocalmax(F1_range);
-    % 
-    % %Remove local max if it is below a threshold
-    % thresh = abs(F(1,1))*0.01;
-    % for i = 1:length(ind_max1)
-    %     if ~ind_max1(i)
-    %         continue
-    %     else
-    %         if F1_range(i) < thresh
-    %             ind_max1(i) = 0;
-    %         end
-    %     end
-    % end
-
-    % %Calculate local maxima within this range to identify key sizes
-    % ind_max2 = islocalmax(F2_range);
-    % %Remove local max if it is below a threshold
-    % thresh = abs(F(1,1))*0.01;
-    % for i = 1:length(ind_max2)
-    %     if ~ind_max2(i)
-    %         continue
-    %     else
-    %         if F2_range(i) < thresh
-    %             ind_max2(i) = 0;
-    %         end
-    %     end
-    % end
-    % 
-    % 
-    % %Average value of local maxima
-    % val = mean([f_range(ind_max1).^-1, f_range(ind_max2).^-1])
-    val = mean(fx_range(ind_max).^-1);
-
-    if ShowROIs
-        % figure;
-        % plot(f_range,20*log10(F_range/F(1,1)));
-        % title('Normalized Frequency Average');
-        % xlabel('Spatial Frequency (\mum^{-1})');
-        % ylabel('Power (db)')
-        % 
-        % figure;
-        % plot(f_range,20*log10(F_range/F(1,1)).*f_range);
-        % title('Normalized Frequency Average');
-        % xlabel('Spatial Frequency (\mum^{-1})');
-        % ylabel('Power * Spatial Frequency (db/\mum)')
-        % % 
-        figure;
-        plot(fx_range,F_range);
-        hold on
-        plot(fx_range(ind_max),F_range(ind_max),'r*');
-        title('Spatial Frequency Average');
-        xlabel('Spatial Frequency (\mum^{-1})');
-        ylabel('Average Amplitude of 2D Fourier Transform')
-                
-        
-        figure;
-        plot(fx_range.^-1,F_range);
-        hold on
-        plot(fx_range(ind_max).^-1,F_range(ind_max),'r*');
-        set(gca,'XDir','reverse');
-        title('Spatial Frequency Average');
-        xlabel('Spatial Wavelength (\mum)');
-        ylabel('Average Amplitude of 2D Fourier Transform')
-    
-    
-        % figure;
-        % plot(f_range,F1_range);
-        % hold on
-        % plot(f_range(ind_max1),F1_range(ind_max1),'r*');
-        % title('Horizontal Axis');
-        % 
-        % figure;
-        % plot(f_range,F2_range);
-        % hold on
-        % plot(f_range(ind_max2),F2_range(ind_max2),'r*');
-        % title('Vertical Axis');
-    end
-
-    % w_max = 40;
-    % w_min = 10;
-    % w_bin = 5;
-    % bin_res = group_bins(F_range,f_range,w_max,w_min,w_bin);
-    % 
-    % bins = categorical({'40-35','35-30','30-25','25-20','20-15','15-10'}...
-    %     ,{'40-35','35-30','30-25','25-20','20-15','15-10'});
-    % figure;
-    % bar(bins,bin_res);
-    % xlabel('Wavelength Range (\mum)');
-    % ylabel('Number of Peaks');
-    % title('Peaks per wavelength bin');
-    %clim([0 max(abs(F),[],'all')/100])
-    %Initialize a list of lines
-    % Bin_40x35 = [];
-    % Bin_35x30 = [];
-    % Bin_30x25 = [];
-    % Bin_25x20 = [];
-    % Bin_20x15 = [];
-    % Bin_15x10 = [];
-    % Peaks = [];
-    % Bin = [];
-    Measurement = [];
-    Region = strings(0);
-    ID = strings(0);
-    Type = strings(0);
-    % %Initialize boolean to draw lines
-    % drawLine = true;
-    % 
-    % while drawLine
-    %     L = drawline;
-    %     prompt = "To draw another line, leave prompt blank. To stop\n" +...
-    %         "drawing lines, input any key into the prompt. Once you\n" +...
-    %         "have decided your answer to the prompt, press enter to\n" +...
-    %         "respond and record the value of the current line.";
-    %     txt = input(prompt,"s");
-    %         dist = norm(L.Position(1,:) - L.Position(2,:));
-            %Measurement = [Measurement; dist];
-            Measurement = [Measurement; val];
-    % for b = 1:length(bin_res)
-            % Bin_40x35 = [Bin_40x35; bin_res(1)];
-            % Bin_35x30 = [Bin_35x30; bin_res(2)];
-            % Bin_30x25 = [Bin_30x25; bin_res(3)];
-            % Bin_25x20 = [Bin_25x20; bin_res(4)];
-            % Bin_20x15 = [Bin_20x15; bin_res(5)];
-            % Bin_15x10 = [Bin_15x10; bin_res(6)];
-            % Bin = [Bin; strcat(num2str(w_max-w_bin*(b-1)),'-',...
-            %     num2str(w_max-w_bin*b))];
-            % Peaks = [Peaks; bin_res(b)];
-            Region = [Region; region];
-            ID = [ID; id];
-            Type = [Type; cond];
-    % end
-    %     if isempty(txt)
-    % 
-    %     else
-    %         drawLine = false;
-    %     end
-    % end
-    % 
-    distTable = table(ID, Type, Region, Measurement);
-    % distTable = table(ID, Type, Region, Bin_40x35,Bin_35x30,Bin_30x25,...
-    %     Bin_25x20,Bin_20x15,Bin_15x10);
-    % distTable = table(ID, Type, Region, Bin, Peaks);
-end
-
-function [freq_avg] = fft_freq_avg(FT,f_max,f_min)
-%Find all of the coordinates associated with a particular spatial frequency
-%and average them.
-%FT = fourier transform. For image im: FT = fft2(im)
-%i_max is the index of the maximum frequency wanted to analyze. For
-%frequency vector f and frequency f_max:  [~,i_max] = min(abs(f-f_max));
-    %initialize result
-    freq_avg = zeros(1,f_max-f_min+1);
-    
-    %Loop through all the relevant frequencies (except for the DC value at 0)
-    %to generate the result vector
-    %Only need one side since the fourier transform is symmetric!
-    for i = f_min:f_max
-        f_sum = sum(abs(FT(i,1:i)));
-        f_sum = f_sum + sum(abs(FT(1:i-1,i)));
-        f_count = 2*i - 1;
-        freq_avg(i-f_min+1) = f_sum/f_count;
-    end
-end
-
-function [bins] = group_bins(F_range,f_range,w_max,w_min,w_step)
-%Group frequency average results into bins
-%For each range of bins
-%Sum the peaks within that range
-
-    %Find peaks in desired range
-    ind_max = islocalmax(F_range);
-    %Define the number of bins based on step sizes and range
-    N_steps = round(w_max - w_min)/w_step;
-    bins = zeros(1,N_steps);
-    %initialize low index
-    i_low = find_index(f_range,1/w_max)
-    1/f_range(i_low)
-    for i = 1:N_steps
-        %Find high index
-        w_i = w_max - i*w_step;
-        i_high = find_index(f_range,1/w_i)
-        1/f_range(i_high)
-        %Include maxima less than or equal to the max value and greater
-        %than the lower value
-        bins(i) = sum(ind_max(i_low:i_high-1));
-        %Replace low index with old high index for next iteration
-        i_low = i_high;
-    end
-
-end
-
 

@@ -24,7 +24,7 @@ animal = [81]; %[34,36,37,43,44,46,56,57,58]; %[11,34,36,37,43,44];
 day = [18]; %[14,16,18];
 animals = length(animal);
 days = length(day);
-placentas = [1:2];
+placentas = [2: 3];
 
 %Initialize cell arrays
 fid_cell_array = {};
