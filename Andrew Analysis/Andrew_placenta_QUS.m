@@ -6,10 +6,10 @@ clear all
 
 %Runtime variables
 Nframes = 100;
-frames = 1:Nframes;
+frames = [1:100];
 ProcessIQ = false;
 Segment = false;
-ProcessQUS = true; 
+ProcessQUS = false; 
 Burr = false;
 OverlayQUS = false;
 CompileOne = true;
@@ -20,11 +20,11 @@ Morphology = false;
 %Go to folder where IQ data is
 %data_dir = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
 data_dir = 'D:\Andrew\Preeclampsia Model';
-animal = [81]; %[34,36,37,43,44,46,56,57,58]; %[11,34,36,37,43,44];
+animal = [80,81]; %[34,36,37,43,44,46,56,57,58]; %[11,34,36,37,43,44];
 day = [18]; %[14,16,18];
 animals = length(animal);
 days = length(day);
-placentas = [2: 3];
+placentas = [1:6];
 
 %Initialize cell arrays
 fid_cell_array = {};
@@ -119,7 +119,7 @@ for a = 1:animals
                     end
                 end
 
-                qus_files = dir(strcat(qus_fid,'*'));
+                qus_files = dir('ag_qus_results_*');
                 Nfiles = length(qus_files);
                 this_qus_fid_array = {};
                 this_fid_cell_array = {};

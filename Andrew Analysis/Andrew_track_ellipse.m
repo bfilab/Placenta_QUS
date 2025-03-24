@@ -16,10 +16,10 @@ qus_params = {'HKStructureParam',...
     'EffectiveAcousticConcentration', ...
     };
 
- main_dir = 'F:\Andrew Markel\Ultrasound Data';
+ main_dir = 'I:\Andrew Markel\Ultrasound Data';
 %main_dir = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
 cd(main_dir);
-folders = ["RTG80_GD18_P4"]; %Create list of folders
+folders = ["RTG80_GD18_P1","RTG80_GD18_P3","RTG80_GD18_P4","RTG81_GD18_P2","RTG81_GD18_P3"]; %Create list of folders
 
 new_table = table; %Start a new table to compile data
 

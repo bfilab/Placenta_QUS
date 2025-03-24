@@ -94,16 +94,16 @@ in_roi_idx = inpolygon(xm(:),zm(:),roi_poly(:,1),roi_poly(:,2));
 %ADDED BY ANDREW
 %Pos_z and Pos_x at the midpoint?
 % Making sure all 4 corners of the QUS ROIs are within the placenta ROI
-all_roi_z2 = all_roi_z + all_roi.len_z;
-all_roi_x2 = all_roi_x + all_roi.len_x;
-[xm2,zm2] = meshgrid(all_roi_x2,all_roi_z2);
-[xm3,zm3] = meshgrid(all_roi_x,all_roi_z2);
-[xm4,zm4] = meshgrid(all_roi_x2,all_roi_z);
-in_roi_idx12 = inpolygon(xm2(:),zm2(:),roi_poly(:,1),roi_poly(:,2));
-in_roi_idx21 = inpolygon(xm3(:),zm3(:),roi_poly(:,1),roi_poly(:,2));
-in_roi_idx22 = inpolygon(xm4(:),zm4(:),roi_poly(:,1),roi_poly(:,2));
-
-in_roi_idx = in_roi_idx & in_roi_idx12 & in_roi_idx21 & in_roi_idx22;
+% all_roi_z2 = all_roi_z + all_roi.len_z;
+% all_roi_x2 = all_roi_x + all_roi.len_x;
+% [xm2,zm2] = meshgrid(all_roi_x2,all_roi_z2);
+% [xm3,zm3] = meshgrid(all_roi_x,all_roi_z2);
+% [xm4,zm4] = meshgrid(all_roi_x2,all_roi_z);
+% in_roi_idx12 = inpolygon(xm2(:),zm2(:),roi_poly(:,1),roi_poly(:,2));
+% in_roi_idx21 = inpolygon(xm3(:),zm3(:),roi_poly(:,1),roi_poly(:,2));
+% in_roi_idx22 = inpolygon(xm4(:),zm4(:),roi_poly(:,1),roi_poly(:,2));
+% 
+% in_roi_idx = in_roi_idx & in_roi_idx12 & in_roi_idx21 & in_roi_idx22;
 
 in_roi_idx = find(in_roi_idx);
 

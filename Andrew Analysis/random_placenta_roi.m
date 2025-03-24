@@ -4,8 +4,8 @@ clear
 close all
 
 %Options
-NewSeg = false; 
-NewROIs = false;
+NewSeg = true; 
+NewROIs = true;
 
 %Define pixel dimensions in microns
 px = 0.220;
@@ -23,7 +23,7 @@ n_roi = 5;
 image_dir = "D:\Andrew\UMB 2025\Placenta Histology";
 % id_list = ["RTG34-1","RTG36-4","RTG37-6","RTG43-1","RTG44-2","RTG46-2",...
 %     "RTG56-1","RTG57-1","RTG58-1"];
-id_list = ["RTG80-1"];
+id_list = ["RTG80-2"];
 %cond = "Control";
 n_id = length(id_list);
 
