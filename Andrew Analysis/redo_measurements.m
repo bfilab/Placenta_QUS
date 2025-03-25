@@ -4,7 +4,7 @@
 image_dir = "D:\Andrew\UMB 2025\Placenta Histology";
 %id_list = ["RTG34-2","RTG36-9","RTG37-7","RTG43-2",...
 %     "RTG44-3","RTG46-4","RTG56-3","RTG57-2","RTG58-2"];
-id_list = ["RTG80-1"];
+id_list = ["RTG80-7"];
 %cond = "Control";
 n_id = length(id_list);
 
