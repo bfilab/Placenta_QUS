@@ -5,10 +5,11 @@
 clear all
 
 %Runtime variables
-frame = 1;
-ProcessIQ = true;
+Nframes = 100;
+frames = [1:105];
+ProcessIQ = false;
 Segment = false;
-ProcessQUS = false; 
+ProcessQUS = true; 
 Burr = false;
 OverlayQUS = false;
 BinaryESD = false;
@@ -18,11 +19,13 @@ Morphology = false;
 
 %Go to folder where IQ data is
 data_dir = 'D:\Andrew\Ex vivo placenta';
+cd(data_dir); 
 placentas = dir('N5*');
 
 %Initialize cell arrays
 date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
-qus_fid = [convertCharsToStrings(['qus_results_',date_str,'.mat'])];
+qus_fid = [convertCharsToStrings(['qus_results_',date_str])];
+%qus_fid = ["qus_results_2025-04-22"];
 qus_fid_array = qus_fid;
 
 %Counter for number of id's
@@ -46,32 +49,34 @@ for p = 1:length(placentas)
         
         if ProcessIQ
             %Compile RF data and save name of .mat file
-            placenta.iq2rf(id,105);
+            placenta.iq2rf(id,Nframes);
         end
         
         if Segment
             %Segment frame 1
-            placenta.segment_placenta_frames(fid,frame);
+            placenta.segment_placenta_frames(fid,frames);
             %seg = placenta.segment_placenta_frames(fid,frame);
         end
         
         if ProcessQUS
             %Run the QUS
             if Burr
-                placenta.qus_processing_Burr(fid,frame,qus_fid);
+                placenta.qus_processing_Burr(fid,frames,qus_fid);
             else
-                placenta.qus_processing(fid,frame,qus_fid);
+                 try
+                     placenta.qus_processing(fid,frames,qus_fid);
+                 catch
+                     continue;
+                 end
             end
             
         end
-        
+
         if OverlayQUS
-            placenta.plot_bmode_qus_overlay(day(d),qus_fid,frame);
-        end
-    
-        if BinaryESD
-            placenta.ESD_binary_bmode_overlay(qus_fid,frame);
-        end
+            for f = frames
+                placenta.plot_bmode_qus_overlay(18,qus_fid,f);
+            end
+        end        
     
         %Add to cell array index
         fid_cell_array(count) = {strcat(placenta_dir,"\",fid)};

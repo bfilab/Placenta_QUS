@@ -39,8 +39,8 @@ mkdir(copy_dir);
 % in_fid = 'RTG_4_808_2020-05-28-10-49-53_RF_Data.mat';
 %day = 18
 
-%in_fid = dir('*RF.mat');
-in_fid = dir('*_rf_data.mat');
+in_fid = dir('*RF.mat');
+%in_fid = dir('*_rf_data.mat');
 %in_fid = dir('LZ250_15umPhantom_8mmSurf_13mmTx_RF_Data.mat');
 in_fid = in_fid(1).name;
 
@@ -196,7 +196,7 @@ zeros_map = (esd_map <= 0) | (isnan(esd_map));
 
 % For reference, plot the placenta segmentation on top of the B-mode image
 figure(5); clf;
-set(gcf,'Units','Normalized','Position',[0.2, 0.25, 0.7, 0.5]);
+set(gcf,'Units','Normalized','Position',[0.2, 0.25, 0.35, 0.5]);
 imagesc(lateral_vec,axial_vec,this_bmode,[-60,0]); 
 colormap gray; axis image;
 xlabel('Lateral (mm)');
@@ -231,12 +231,11 @@ for p_count=1:length(qus_params_to_plot)
 %     scatter(xm(in_roi_idx).*1000,zm(in_roi_idx).*1000,'.r');
 
     figure(5+p_count); clf;
-    set(gcf,'Units','Normalized','Position',[0.2, 0.25, 0.7, 0.5]);
+    set(gcf,'Units','Normalized','Position',[0.2, 0.25, 0.35, 0.5]);
     imagesc(lateral_vec,axial_vec,this_bmode,[-60,0]); 
     colormap gray; axis image;
     xlabel('Lateral (mm)');
     ylabel('Axial (mm)');
-    xlabel('');
     ylim([axial_vec(1),axial_vec(end)])
 
     title_str = qus_str{p_count};
@@ -253,11 +252,12 @@ for p_count=1:length(qus_params_to_plot)
     this_p_map = result{param2idx(params,qus_params_to_plot{p_count})}; % extract the QUS parameter map
     this_p_map = real(this_p_map);
     
-    this_p_map(zeros_map) = 0;
+    %this_p_map(zeros_map) = 0;
     
-    this_alpha_map = zeros(size(this_p_map));
+    this_alpha_map = ones(size(this_p_map))*0.7;
+    %this_alpha_map = zeros(size(this_p_map));
     %this_alpha_map(in_roi_idx) = 0.4;
-    this_alpha_map(in_roi_idx) = 0.7;
+    %this_alpha_map(in_roi_idx) = 0.7;
     
     this_alpha_map(this_p_map == 0) = 0;
     this_alpha_map(isnan(this_p_map)) = 0;

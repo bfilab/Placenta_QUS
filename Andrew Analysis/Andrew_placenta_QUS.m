@@ -141,11 +141,11 @@ for a = 1:animals
                     qus_frames(qus_i+1:qus_i+Nfiles) = frames;
                 end
                 
-                for f = frames
-                    if OverlayQUS
+                if OverlayQUS
+                    for f = frames
                         placenta.plot_bmode_qus_overlay(day(d),qus_fid,f);
                     end
-                end
+                end   
             end
         end
     end

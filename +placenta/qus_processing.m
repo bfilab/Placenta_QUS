@@ -243,9 +243,9 @@ params = {'HK Structure Param',...
 % surface closest to the transducer, select the appropriate reference
 % dataset
 samp_surf_seg = samp_data.seg_struct(1).surf_roi.Position;
-samp_surf = min(samp_surf_seg(:,2)); % least distance from transducer to sample surface
-force_samp_surf = 9; % Set the sample surface to 9mm to surface calibration data where surface is at 8mm
-ref_fname = placenta.select_ref_data(ref_data_list,samp_data.sysParam,calib_phantom,force_samp_surf);
+samp_surf = ceil(mean(samp_surf_seg(:,2),'all')); % average distance from transducer to sample surface
+%samp_surf = 9; % Set the sample surface to 9mm to surface calibration data where surface is at 8mm
+ref_fname = placenta.select_ref_data(ref_data_list,samp_data.sysParam,calib_phantom,samp_surf);
 
 
 % Set the start of the processing region to the sample surface location
@@ -582,6 +582,6 @@ for f_idx=1:length(qus_frames)
         % saveas(gcf,save_fig_str,'fig');
 
     
-        cd(top_dir);
+    cd(top_dir);
 end
 end
