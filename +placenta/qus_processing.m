@@ -244,6 +244,11 @@ params = {'HK Structure Param',...
 % dataset
 samp_surf_seg = samp_data.seg_struct(1).surf_roi.Position;
 samp_surf = ceil(mean(samp_surf_seg(:,2),'all')); % average distance from transducer to sample surface
+if samp_surf > 8
+    samp_surf = 8;
+elseif samp_surf < 6
+    samp_surf = 6;
+end
 %samp_surf = 9; % Set the sample surface to 9mm to surface calibration data where surface is at 8mm
 ref_fname = placenta.select_ref_data(ref_data_list,samp_data.sysParam,calib_phantom,samp_surf);
 
