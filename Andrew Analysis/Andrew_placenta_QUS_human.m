@@ -12,9 +12,9 @@ ProcessIQ = false;
 Segment = false;
 ProcessQUS = false; 
 Burr = false;
-OverlayQUS = false;
+OverlayQUS = true;
 BinaryESD = false;
-Compile = true;
+Compile = false;
 Morphology = false;
 
 

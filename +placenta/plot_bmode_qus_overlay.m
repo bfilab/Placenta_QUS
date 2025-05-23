@@ -82,7 +82,7 @@ qus_params_to_plot = qus_params;
 % qus_str = {'ESD','EAC','Int','HK-alpha'};
 qus_str = {'HK-alpha','HK-k','Naka-m','Naka-Omega','SS','I0','MBF','ESD','EAC'};
 %qus_clims = {[0, 1],[0, 5],[0, 1.2],[5, 8],[0, 1.5],[0, 20],[12, 30],[12, 30],[115, 140]};
-qus_clims = {[0, 0.5],[0, 2],[0.6, 1.1],[0, 6e6],[0, 1],[0, 25],[10, 30],[12, 30],[100, 140]};
+qus_clims = {[0, 0.5],[0, 2],[0.6, 1.1],[0, 6e6],[0, 1],[0, 25],[10, 30],[15, 30],[100, 140]};
 
 % Red/Green colormap
 qus_cmap = {[1 0 0; 0 1 0], [1 0 0; 0 1 0]};
@@ -254,10 +254,10 @@ for p_count=1:length(qus_params_to_plot)
     
     %this_p_map(zeros_map) = 0;
     
-    this_alpha_map = ones(size(this_p_map))*0.7;
-    %this_alpha_map = zeros(size(this_p_map));
+    %this_alpha_map = ones(size(this_p_map))*0.7;
+    this_alpha_map = zeros(size(this_p_map));
     %this_alpha_map(in_roi_idx) = 0.4;
-    %this_alpha_map(in_roi_idx) = 0.7;
+    this_alpha_map(in_roi_idx) = 0.7;
     
     this_alpha_map(this_p_map == 0) = 0;
     this_alpha_map(isnan(this_p_map)) = 0;
@@ -292,8 +292,8 @@ for p_count=1:length(qus_params_to_plot)
     %this_cbar = colorbar('Location','southoutside');
     colorbar
     set(gca,'FontSize',14);
-    %caxis(qus_clims{p_count});
-    clim([a_map-s_map,a_map+s_map])
+    caxis(qus_clims{p_count});
+    %clim([a_map-s_map,a_map+s_map])
 
     % placenta.plot_roi(new_ax,roi_poly*1000);
 
