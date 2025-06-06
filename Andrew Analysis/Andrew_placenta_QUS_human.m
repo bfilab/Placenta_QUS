@@ -1,18 +1,18 @@
 %Andrew Markel
 %2/28/2023
 %Run QUS code to process placenta data
-
+ 
 clear all
 
 %Runtime variables
-frames = [1]%[1:105];
+frames = [1:105];
 frame = 1;
 Nframes = length(frames);
-ProcessIQ = false;
+ProcessIQ = true;
 Segment = false;
 ProcessQUS = false; 
 Burr = false;
-OverlayQUS = true;
+OverlayQUS = false;
 BinaryESD = false;
 Compile = false;
 Morphology = false;
@@ -21,7 +21,8 @@ Morphology = false;
 %Go to folder where IQ data is
 data_dir = 'D:\Andrew\Ex vivo placenta';
 cd(data_dir); 
-placentas = {dir('P1*'),dir('N5*'),dir('N6*'),dir('N7*'),dir('N8*')};
+placentas = {dir('P2_C3*'),dir('P2_C4*'),dir('P2_C5*'),dir('P2_C6*')};
+%placentas = {dir('P1*'),dir('N5*'),dir('N6*'),dir('N7*'),dir('N8*')};
 
 %Initialize cell arrays
 %date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
@@ -51,7 +52,11 @@ for p = 1:length(placentas)
             
             if ProcessIQ
                 %Compile RF data and save name of .mat file
-                placenta.iq2rf(id,Nframes);
+                try
+                    placenta.iq2rf(id,Nframes);
+                 catch
+                     continue;
+                 end
             end
             
             if Segment
