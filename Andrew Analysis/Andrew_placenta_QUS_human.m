@@ -14,15 +14,16 @@ ProcessQUS = false;
 Burr = false;
 OverlayQUS = false;
 BinaryESD = false;
-Compile = true;
+CompileAll = false;
+CompileOne = true;
 Morphology = false;
 
 
 %Go to folder where IQ data is
 data_dir = 'D:\Andrew\Ex vivo placenta';
 cd(data_dir); 
-%placentas = {dir('P2*')};
-placentas = {dir('P1*'),dir('P2*'),dir('N5*'),dir('N6*'),dir('N7*'),dir('N8*')};
+%placentas = {dir('N5_C3*'),dir('N5_C4*')};
+placentas = {dir('N6*'),dir('N7*'),dir('N8*')};
 
 %Initialize cell arrays
 date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
@@ -84,16 +85,24 @@ for p = 1:length(placentas)
                 end
             end        
         
+            fid_cell = {strcat(placenta_dir,"\",fid)};
+            id_cell = {id};
+
+            if CompileOne
+                placenta.compile_qus_results(qus_fid_array,fid_cell,id_cell,frame);
+            end
+
             %Add to cell array index
-            fid_cell_array(count) = {strcat(placenta_dir,"\",fid)};
-            id_cell_array(count) = {id};
+            fid_cell_array(count) = fid_cell;
+            id_cell_array(count) = id_cell;
+            
         end
     end
 end
 
 
 %Compile the results
-if Compile
+if CompileAll
     cd(data_dir);
     placenta.compile_qus_results(qus_fid_array,fid_cell_array,id_cell_array,frame);
 end
