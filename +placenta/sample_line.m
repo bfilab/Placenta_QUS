@@ -1,10 +1,11 @@
-function sample_line(in_fid, qus_fid, frame_num, n_samps, csv, qus_params, NewLine, n_lines)
+function sample_line(in_fid, rf_id, qus_fid, frame_num, n_samps, csv, qus_params, NewLine, n_lines)
 % Sample qus parameters along a manually defined line along the midline of
 % placenta.
 %
 % 27-Feb-2024 (AG): created
 % 13-Mar-2024 (AM) : Edited to manually draw a line instead of an ellipse
 % 14-May-2024 (AM) : Edited to accept and plot multiple QUS parameters
+% 13-Jun-2025 (AM) : Edited to change line sampling for human placentas
 % inputs:
 %   in_fid = name of input file of 2D/3D RF echo data, format should follow that output by placenta.iq2rf, which calls read_visualsonics
 %   frame_num = frame number to process
@@ -14,29 +15,23 @@ function sample_line(in_fid, qus_fid, frame_num, n_samps, csv, qus_params, NewLi
 %   NewLine = boolean parameter defining whether to draw a new line
 
 if ~exist('n_lines','var')
-   n_lines = 1; 
+   n_lines = 2; 
 end
 
 % read results csv file
 results = readtable(csv);
 
 % define tag to label outputs and file saves
-char_id = convertStringsToChars(in_fid);
-if char_id(1:2) == 'ag'
-    f_tag = char_id(4:end-12);
-    a_tag = char_id(4:8);
-    p_tag = char_id(15:16);
-else
-    f_tag = char_id(1:end-7);
-    a_tag = char_id(1:5);
-    p_tag = strcat('P',char_id(6));
-end
+p_tag = in_fid(1:2);
+c_tag = in_fid(4:5);
+s_tag = in_fid(7:end);
+
 
 % find the x and z coordinates, assuming that a single frame is stored in csv file
 roi_pts = [results.XCoord, results.ZCoord]; % x and z respectively
 
 % % load the RF echo data and generate the image axes
-load(in_fid);
+load(rf_id);
 [axial_vec, lateral_vec, ~, ~] = placenta.generate_image_axes(rf_data, sysParam, fs*1e6);
 
 % take a single frame for now 
@@ -61,7 +56,7 @@ xlabel('');
 ylabel('Distance (mm)');
 ylim([axial_vec(1), axial_vec(end)])
 set(gca,'FontSize',14);
-title([a_tag,' ',p_tag]);
+title([p_tag,' ',c_tag,' ',s_tag]);
 % hold on;
 % placenta.plot_roi(gca,roi_poly*1000);
 % set(gca, 'FontSize', 16);
@@ -150,48 +145,52 @@ saveas(gcf,strcat(save_folder,'\',save_name,'.png'))
 Distance = [1:n_samps]'/n_samps;
 line_samples = table;
 
-for l = 1:n_lines
-    L_i = L{l};
-    P = L_i.Position;
+% Sample each line 20 times
+l_samps = 
 
-    %Determine index for data to be logged
-    i = n_samps * (l-1) + 1;
 
-    %Indicate which line is being sampled
-    line_samples.Line(i:i+n_samps-1) = ones(n_samps,1) * l;
-    line_samples.Distance(i:i+n_samps-1) = Distance;
-
-    % generate n samples on the major axis
-    a_x_sampling = linspace(P(1,1), P(2,1), n_samps); % the author of fit_ellipse chose an unusual convention
-    a_y_sampling = linspace(P(1,2), P(2,2), n_samps);
-    line_sampling = [transpose(a_x_sampling), transpose(a_y_sampling)];
+    for l = 1:n_lines
+        L_i = L{l};
+        P = L_i.Position;
     
-    % use the minimum Euclidean distance to find the indices of qus_param that are the nearest points to the major/minor axis sampling coords
-    [k, dist] = dsearchn(roi_pts, line_sampling./1000);
+        %Determine index for data to be logged
+        i = n_samps * (l-1) + 1;
     
-    %Loop through QUS parameters and generate a file listing the values for
-    %each parameter at each point in the line.
-    for q = 1:length(qus_params)
-        param_str = qus_params{q};
-        qus_param = results.(param_str); % take ESD for now
+        %Indicate which line is being sampled
+        line_samples.Line(i:i+n_samps-1) = ones(n_samps,1) * l;
+        line_samples.Distance(i:i+n_samps-1) = Distance;
+    
+        % generate n samples on the major axis
+        a_x_sampling = linspace(P(1,1), P(2,1), n_samps); % the author of fit_ellipse chose an unusual convention
+        a_y_sampling = linspace(P(1,2), P(2,2), n_samps);
+        line_sampling = [transpose(a_x_sampling), transpose(a_y_sampling)];
         
-        % sample the params using the indices
-        sampled_params = qus_param(k);
-    
-        %Add to the table
-        line_samples.(param_str)(i:i+n_samps-1) = sampled_params;
+        % use the minimum Euclidean distance to find the indices of qus_param that are the nearest points to the major/minor axis sampling coords
+        [k, dist] = dsearchn(roi_pts, line_sampling./1000);
         
-        % 2-D plot of the ESD sampled along the major axis
-        figure(2)
-        X = 1:n_samps;
-        Y = sampled_params;
-        plot(X,Y);
-        xlabel('Sample no. along axis');
-        ylabel(param_str);
+        %Loop through QUS parameters and generate a file listing the values for
+        %each parameter at each point in the line.
+        for q = 1:length(qus_params)
+            param_str = qus_params{q};
+            qus_param = results.(param_str); % take ESD for now
+            
+            % sample the params using the indices
+            sampled_params = qus_param(k);
+        
+            %Add to the table
+            line_samples.(param_str)(i:i+n_samps-1) = sampled_params;
+            
+            % 2-D plot of the ESD sampled along the major axis
+            figure(2)
+            X = 1:n_samps;
+            Y = sampled_params;
+            plot(X,Y);
+            xlabel('Sample no. along axis');
+            ylabel(param_str);
+        end
     end
-end
 
-save_id = strcat(f_tag,'_Line_QUS.csv');
+save_id = strcat(in_fid,'_Line_QUS.csv');
 writetable(line_samples,save_id);
 end
 
