@@ -20,13 +20,13 @@ qus_params = {'HKStructureParam',...
  main_dir = 'D:\Andrew\Ex vivo placenta';
 %main_dir = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
 cd(main_dir);
-%placentas = {dir('P2_C2*')};
-placentas = {dir('P1*'),dir('P5*'),dir('N6*'),dir('N7*'),dir('N8*')};
+placentas = {dir('*_F')};
+%placentas = {dir('P1*'),dir('P2*'),dir('P5*'),dir('N6*'),dir('N7*'),dir('N8*')};
 
 new_table = table; %Start a new table to compile data
 
 for p = 1:length(placentas)
-    cotyledons = placentas{p}
+    cotyledons = placentas{p};
     for c = 1:length(cotyledons)
         cd(main_dir);
         this_id = cotyledons(c).name; %Find animal ID

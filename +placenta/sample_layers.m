@@ -159,6 +159,7 @@ Dr = Mr - Fr;
 cjz = hex2rgb('#E6AB24');
 clz = hex2rgb('#009E73');
 ccp = hex2rgb('#AD6FD6');
+line_samples.Distance = Distance;
 
 for d_i = 1:length(Distance)
     d = Distance(d_i);
@@ -200,7 +201,7 @@ for d_i = 1:length(Distance)
 
         % sample the params date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
 % date_str = strcat(date_str,'-v2');
-% save_folder = strcat(date_str,'_Curve_Analysis');
+% save_folder = strcat(date_str,'_Layer_Analysis');
 % if ~exist(save_folder,"dir")
 %     mkdir(save_folder);
 % endusing the indices
@@ -216,12 +217,12 @@ end
 %Save image
 date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
 %date_str = strcat(date_str,'-v2');
-save_folder = strcat(date_str,'_Curve_Analysis');
+save_folder = strcat(date_str,'_Layer_Analysis');
 if ~exist(save_folder,"dir")
     mkdir(save_folder);
 end
-%save_name = 'bmode_with_curve_overlay';
-save_name = 'bmode_with_esd_curve_overlay';
+%save_name = 'bmode_with_Layer_overlay';
+save_name = 'bmode_with_esd_layer_overlay';
 saveas(gcf,strcat(save_folder,'\',save_name,'.fig'))
 saveas(gcf,strcat(save_folder,'\',save_name,'.png'))
 
