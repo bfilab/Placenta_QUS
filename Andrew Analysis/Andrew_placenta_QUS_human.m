@@ -5,25 +5,25 @@
 clear all
 
 %Runtime variables
-frames = [1];
+frames = [1:105];
 frame = 1;
 Nframes = length(frames);
 ProcessIQ = false;
 Segment = false;
-ProcessQUS = false; 
+ProcessQUS = true; 
 Burr = false;
 OverlayQUS = false;
 BinaryESD = false;
 CompileAll = false;
-CompileOne = true;
+CompileOne = false;
 Morphology = false;
 
 
 %Go to folder where IQ data is
 data_dir = 'D:\Andrew\Ex vivo placenta';
 cd(data_dir); 
-%placentas = {dir('N5_C3*'),dir('N5_C4*')};
-placentas = {dir('N6*'),dir('N7*'),dir('N8*')};
+placentas = {dir('P1*')};
+%placentas = {dir('N6*'),dir('N7*'),dir('N8*')};
 
 %Initialize cell arrays
 date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
