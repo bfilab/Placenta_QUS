@@ -24,11 +24,11 @@ function qus_processing_Burr(in_fid,qus_frames,qus_save_str)
 
 close all; clc;
 
-[save_folder,~,~] = fileparts(in_fid);  % the results in the same folder as the RF data
-if isempty(save_folder)
-    % Assume data should be saved in current working directory
-    save_folder = cd;
-end
+% [save_folder,~,~] = fileparts(in_fid);  % the results in the same folder as the RF data
+% if isempty(save_folder)
+%     % Assume data should be saved in current working directory
+%     save_folder = cd;
+% end
 
 
 % in_fid = 'RTG_4_808_2020-05-28-10-49-53_RF_Data.mat';
@@ -59,7 +59,7 @@ calib_phantom = 18; % 15 or 18 (15 has artifacts, best not to use for now)
 % edit this as needed.
 % toolbox_path = ['C:\Users\tlye\OneDrive - Riverside Research\',...
 %     'Documents\MATLAB\BSC Toolbox'];
-toolbox_path = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
+toolbox_path = 'D:\Andrew\Placenta_QUS\BSC Toolbox';
 %toolbox_path = 'E:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 % toolbox_path = 'C:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 
@@ -69,7 +69,7 @@ addpath(genpath(toolbox_path));
 
 % Set the folder containing all of the calibration datasets
 %ref_dir = 'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placenta\Calibration_Data';
-ref_dir = 'C:\Users\andre\Box\WCM_Tulane_Shared_Folder\Phantom Data\Calibration_Data'
+ref_dir = 'D:\Andrew\Calibration_Data';
 
 % Get a list of the reference datasets
 [ref_data_list, ref_data_header] = placenta.get_reference_data_list(ref_dir);
@@ -83,9 +83,9 @@ if isinf(qus_frames)
     qus_frames = 1:num_rf_frames;
 end
 
-if length(qus_frames) > 1
-    error('Can only process single frames for now');
-end
+% if length(qus_frames) > 1
+%     error('Can only process single frames for now');
+% end
 
 % Ensure all frames indices for processing fall within the range of
 % available frames
@@ -107,8 +107,8 @@ clear roi
 
 % ROI Length (in meters)
 % 1mm is approximately 10 wavelengths and 10 A-lines
-%roi.len_x = 1.75e-3;
-roi.len_x = 1.0e-3;
+roi.len_x = 1.75e-3;
+% roi.len_x = 1.0e-3;
 %roi.len_x = 5.25e-3;
 roi.len_y = 1;
 roi.len_z = 1.0e-3;
@@ -122,12 +122,26 @@ roi.o_x = 75;
 roi.o_y = 0;
 roi.o_z = 75;
 
-% Portion of the image to process
-% All need to be in [m], hence the division by 1000 of the axes vectors
-roi.init_z = axial_vec(1)/1000; % Will be adjusted based on the sample surface location
-roi.end_z = axial_vec(end)/1000;
-roi.init_x = lateral_vec(1)/1000;
-roi.end_x = lateral_vec(end)/1000;
+% find the bounds of placenta segmentation mask and only compute QUS parameters in this region to reduce processing time
+x_z_values = samp_data.seg_struct(1).p_roi.Position; % take one segmentation mask as they are all the same [x, z]
+x_min = min(x_z_values(:, 1)) - 2; % include an offset for safety
+x_max = max(x_z_values(:, 1)) + 2;
+z_min = min(x_z_values(:, 2)) - 2;
+z_max = max(x_z_values(:, 2)) + 2;
+
+% portion of frame to process, all in [m]
+% set init_z and end_z and init_x and end_x to be the upper/lower bounds of placenta segmentation mask + offset found earlier
+roi.init_z = z_min/1000; % this is the z-axis offset/starting point, will be adjusted based on the sample surface location
+roi.end_z = z_max/1000;
+roi.init_x = x_min/1000;
+roi.end_x = x_max/1000;
+
+% % Portion of the image to process
+% % All need to be in [m], hence the division by 1000 of the axes vectors
+% roi.init_z = axial_vec(1)/1000; % Will be adjusted based on the sample surface location
+% roi.end_z = axial_vec(end)/1000;
+% roi.init_x = lateral_vec(1)/1000;
+% roi.end_x = lateral_vec(end)/1000;
 
 % Set these to only process a sub-region of the full image volume.
 % If you just want to process the entire image volume, do not set these
@@ -161,8 +175,8 @@ roi.end_x = lateral_vec(end)/1000;
 N_fft = 2048;
 % Bandwidth parameters (Hz)
 min_bw = 9e6;
-max_bw = 19e6;
-%max_bw = 29e6;
+%max_bw = 19e6;
+max_bw = 29e6;
 
 %% 5. Reference and Compensation Parameters
 % This section loads the structs holding the reference acoustical
@@ -203,8 +217,8 @@ params = {'HK Structure Param',...
     'Spectral Slope',...
     'Intercept',...
     'Midband Fit', ...
-    'Effective Scatterer Size', ...
-    'Acoustic Concentration', ...
+    'Effective Scatterer Diameter', ...
+    'Effective Acoustic Concentration', ...
     'XCoord', ...
     'YCoord', ...
     'ZCoord', ...
@@ -230,14 +244,19 @@ params = {'HK Structure Param',...
 % Using the sample data acquisition parameters and the point of the tissue
 % surface closest to the transducer, select the appropriate reference
 % dataset
-samp_surf_seg = samp_data.seg_struct(qus_frames).surf_roi.Position;
-samp_surf = min(samp_surf_seg(:,2)); % least distance from transducer to sample surface
-force_samp_surf = 9; % Set the sample surface to 9mm to surface calibration data where surface is at 8mm
-ref_fname = placenta.select_ref_data(ref_data_list,samp_data.sysParam,calib_phantom,force_samp_surf);
+samp_surf_seg = samp_data.seg_struct(1).surf_roi.Position;
+samp_surf = ceil(mean(samp_surf_seg(:,2),'all')); % average distance from transducer to sample surface
+if samp_surf > 8
+    samp_surf = 8;
+elseif samp_surf < 6
+    samp_surf = 6;
+end
+%samp_surf = 9; % Set the sample surface to 9mm to surface calibration data where surface is at 8mm
+ref_fname = placenta.select_ref_data(ref_data_list,samp_data.sysParam,calib_phantom,samp_surf);
 
 
 % Set the start of the processing region to the sample surface location
-roi.init_z = samp_surf/1000; % needs to be in [m]
+%roi.init_z = samp_surf/1000; % needs to be in [m]
 % roi.init_z = 13e-3; % start somewhere in the tissue for debugging
 
 % "loadData" formats your data into a struct used for this code
@@ -431,8 +450,8 @@ for f_idx=1:length(qus_frames)
                     samp.sub_vol.est_bsc_db, ...
                     [samp.min_bw, samp.max_bw], ...
                     samp.c);
-                result{param2idx(params,'Effective Scatterer Size')}(k,i,j) = aeff;
-                result{param2idx(params,'Acoustic Concentration')}(k,i,j) = ac;
+                result{param2idx(params,'Effective Scatterer Diameter')}(k,i,j) = aeff;
+                result{param2idx(params,'Effective Acoustic Concentration')}(k,i,j) = ac;
                 result{param2idx(params,'Gauss Fit')}{k,i,j} = gauss_fit;
                 result{param2idx(params,'Freq Band')}{k,i,j} = fit_freq;
                 
@@ -563,14 +582,14 @@ for f_idx=1:length(qus_frames)
     end
     
     %save_results_str = sprintf('%s\\%s',save_folder,qus_save_str);
-    save_results_str = qus_save_str;
+    save_results_str = sprintf('%s_%.3i', qus_save_str, f_idx);
     save(save_results_str,'result','params','fit_freq', ...
     'min_bw','max_bw','all_roi','all_roi_idx','do_adaptive_bw', ...
     'adaptive_bw_thresh','-v7.3');
-    
-        %save_fig_str = sprintf('%s\\all_param_maps_corrected',save_folder);
-        save_fig_str = 'all_param_maps_corrected'
-        saveas(gcf,save_fig_str,'fig');
+        % 
+        % %save_fig_str = sprintf('%s\\all_param_maps_corrected',save_folder);
+        % save_fig_str = 'all_param_maps_corrected'
+        % saveas(gcf,save_fig_str,'fig');
 
     
         cd(top_dir);
