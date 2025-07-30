@@ -20,10 +20,11 @@ ry = 200/py;
 n_roi = 5;
 
 %Define image data
-image_dir = "D:\Andrew\UMB 2025\Placenta Histology";
+image_dir = "D:\Andrew\Human Placenta Histology"
+%image_dir = "D:\Andrew\UMB 2025\Placenta Histology";
 % id_list = ["RTG34-1","RTG36-4","RTG37-6","RTG43-1","RTG44-2","RTG46-2",...
 %     "RTG56-1","RTG57-1","RTG58-1"];
-id_list = ["RTG80-7"];
+id_list = ["P1_C2"];
 %cond = "Control";
 n_id = length(id_list);
 
@@ -52,8 +53,9 @@ for i = 1:n_id
     im_info = imfinfo(im_dir);
     im_H = im_info.Height;
     im_W = im_info.Width;
-    read_start = datetime;
-    im = imread(im_dir,"PixelRegion",{[im_H/2 im_H],[1 im_W/2]});
+    read_start = datetime;0
+    im = imread(im_dir);
+    %im = imread(im_dir,"PixelRegion",{[im_H/2 im_H],[1 im_W/2]});
     read_end = datetime;
     read_time = read_end - read_start
     im_m = size(im,1);
