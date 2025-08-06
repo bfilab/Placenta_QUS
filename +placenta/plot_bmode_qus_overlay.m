@@ -39,9 +39,9 @@ mkdir(copy_dir);
 % in_fid = 'RTG_4_808_2020-05-28-10-49-53_RF_Data.mat';
 %day = 18
 
-%in_fid = dir('*RF.mat');
+in_fid = dir('*RF.mat');
 %in_fid = dir('*_rf_data.mat');
-in_fid = dir('LZ250_15umPhantom_8mmSurf_13mmTx_RF_Data.mat');
+%in_fid = dir('LZ250_15umPhantom_8mmSurf_13mmTx_RF_Data.mat');
 in_fid = in_fid(1).name;
 
 %qus_results_fid = '.\qus_results_2023-03-22.mat';
@@ -203,7 +203,7 @@ xlabel('Lateral (mm)');
 ylabel('Axial (mm)');
 ylim([axial_vec(1),axial_vec(end)])
 hold on;
-placenta.plot_roi(gca,roi_poly*1000);
+%placenta.plot_roi(gca,roi_poly*1000);
 set(gca,'FontSize',16);
 
 %%ADDED BY ANDREW
@@ -261,6 +261,9 @@ for p_count=1:length(qus_params_to_plot)
     
     this_alpha_map(this_p_map == 0) = 0;
     this_alpha_map(isnan(this_p_map)) = 0;
+
+    this_alpha_map(all_roi.pos_z < 0.014, :) = 0;
+    this_alpha_map(all_roi.pos_z > 0.018, :) = 0;
     
     %if strcmp(qus_params_to_plot{p_count},'Effective Scatterer Size')
     if strcmp(qus_params_to_plot{p_count},'Effective Scatterer Diameter')

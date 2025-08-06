@@ -4,7 +4,6 @@ clear
 close all
 
 %Options
-NewSeg = true; 
 NewROIs = true;
 
 %Define pixel dimensions in microns
@@ -23,7 +22,7 @@ n_roi = 5;
 image_dir = "D:\Andrew\Human Placenta Histology";
 % id_list = ["RTG34-1","RTG36-4","RTG37-6","RTG43-1","RTG44-2","RTG46-2",...
 %     "RTG56-1","RTG57-1","RTG58-1"];
-id_list = ["N5_C1"];
+id_list = ["N5_C2","N5_C3","N6_C3","N7_C2","N7_C3","N8_C3","P1_C3","P1_C4","P1_C6"];
 %cond = "Control";
 n_id = length(id_list);
 
@@ -278,11 +277,13 @@ function [distTable] = measureDist(imData, region, n, id, cond, dx, dy)
     %Diplay region of image
     figure(2);
     imshow(imData);
-    title(title_str);
 
     %Save clean image
     save_str = strcat(id,'_',title_str,'.png');
-    saveas(gcf,save_str);
+    imwrite(imData,save_str);
+
+    %Add title
+    title(title_str);
 
     %Initialize boolean to draw lines
     drawLine = true;
@@ -310,7 +311,7 @@ function [distTable] = measureDist(imData, region, n, id, cond, dx, dy)
     %Save line image
     save_str = strcat(id,'_',title_str,'_lines.fig');
     saveas(gcf,save_str);
-    
+
     distTable = table(ID, Type, Region, Number, Measurement);
     close(2);
 end

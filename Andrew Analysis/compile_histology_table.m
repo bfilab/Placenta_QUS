@@ -12,7 +12,7 @@ csv_end ='_villi_final.csv';
 for i = 1:length(id_list)
     f_name = id_list(i).name;
     cd(f_name)
-    f_dir = dir(strcat('*',csv_end));
+    f_dir = dir(strcat('2025-07-31','*',csv_end));
     if ~isempty(f_dir)
         t = readtable(f_dir(1).name);
         full_t = [full_t; t];

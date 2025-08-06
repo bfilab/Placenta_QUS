@@ -6,13 +6,13 @@ clear all
 
 %Runtime variables
 Nframes = 100;
-frames = [1:100];
+frames = [1];
 ProcessIQ = false;
 Segment = false;
 ProcessQUS = false; 
 Burr = false;
-OverlayQUS = false;
-CompileOne = true;
+OverlayQUS = true;
+CompileOne = false;
 CompileMultiple = false;
 Morphology = false;
 
@@ -20,11 +20,11 @@ Morphology = false;
 %Go to folder where IQ data is
 %data_dir = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Preeclampsia Model';
 data_dir = 'D:\Andrew\Preeclampsia Model';
-animal = [80,81]; %[34,36,37,43,44,46,56,57,58]; %[11,34,36,37,43,44];
+animal = [36]; %[34,36,37,43,44,46,56,57,58]; %[11,34,36,37,43,44];
 day = [18]; %[14,16,18];
 animals = length(animal);
 days = length(day);
-placentas = [1:6];
+placentas = [3];
 
 %Initialize cell arrays
 fid_cell_array = {};

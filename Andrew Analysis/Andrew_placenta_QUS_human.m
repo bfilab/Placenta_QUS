@@ -1,18 +1,18 @@
-%Andrew Markel
+%Andrew Markelcol
 %2/28/2023
 %Run QUS code to process placenta data
  
 clear all
 
 %Runtime variables
-frames = [1:105];
+frames = [1];
 frame = 1;
 Nframes = length(frames);
 ProcessIQ = false;
 Segment = false;
-ProcessQUS = true; 
+ProcessQUS = false; 
 Burr = false;
-OverlayQUS = false;
+OverlayQUS = true;
 BinaryESD = false;
 CompileAll = false;
 CompileOne = false;
@@ -22,7 +22,8 @@ Morphology = false;
 %Go to folder where IQ data is
 data_dir = 'D:\Andrew\Ex vivo placenta';
 cd(data_dir); 
-placentas = {dir('P1*')};
+placentas = {dir('N8_C3*'),dir('P1_C4*')};
+%placentas = {dir('P1*')};
 %placentas = {dir('N6*'),dir('N7*'),dir('N8*')};
 
 %Initialize cell arrays

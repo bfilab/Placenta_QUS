@@ -53,7 +53,7 @@ qus_save_str = sprintf('qus_results_%s',date_str);
 % edit this as needed.
 % toolbox_path = ['C:\Users\tlye\OneDrive - Riverside Research\',...
 %     'Documents\MATLAB\BSC Toolbox'];
-toolbox_path = 'C:\Users\acm4005\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
+toolbox_path = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Placenta_QUS\BSC Toolbox';
 % toolbox_path = 'C:\Cameron_Matlab_Files\Riverside\BSC Toolbox';
 
 addpath(genpath(toolbox_path));
@@ -62,7 +62,7 @@ addpath(genpath(toolbox_path));
 
 % Set the folder containing all of the calibration datasets
 %ref_dir = 'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placenta\Calibration_Data';
-ref_dir = 'C:\Users\acm4005\Box\WCM_Tulane_Shared_Folder\Phantom Data\Calibration_Data';
+ref_dir = 'C:\Users\amarkel\Box\WCM_Tulane_Shared_Folder\Phantom Data\Calibration_Data';
 
 % Get a list of the reference datasets
 [ref_data_list, ref_data_header] = placenta.get_reference_data_list(ref_dir);
@@ -229,7 +229,7 @@ results_params = {'HK Structure Param',...
 % dataset
 samp_surf_seg = samp_data.seg_struct(qus_frames).surf_roi.Position;
 samp_surf = min(samp_surf_seg(:,2)); % least distance from transducer to sample surface
-%force_samp_surf = 9; % Set the sample surface to 9mm to surface calibration data where surface is at 8mm
+force_samp_surf = 9; % Set the sample surface to 9mm to surface calibration data where surface is at 8mm
 ref_fname = placenta.select_ref_data(ref_data_list,samp_data.sysParam,calib_phantom,samp_surf);
 
 % Set the start of the processing region to the sample surface location
@@ -483,50 +483,50 @@ while true
 %                 
 % 
 %                 
-%                 %% Envelope Statistics
-% 
-%                 % Get envelope ROI
-%                 samp.env_sub_vol = samp.env( samp.roi_idx.z_vec, ...
-%                     samp.roi_idx.x_vec, ...
-%                     samp.roi_idx.y_vec);
-%                 result{param2idx(params,'env')}{k,i,j} = samp.env_sub_vol;
-% 
-%                 % Compute Nakagami parameters
-%                 [nak_param,scale_factor,nak_fit] = computeNakagami(samp.env_sub_vol);
-%                 result{param2idx(params,'Nak Shape Param')}(k,i,j) = nak_param;
-%                 result{param2idx(params,'Nak Scale Factor')}(k,i,j) = scale_factor;
-%                 result{param2idx(params,'Nak Fit')}(k,i,j) = nak_fit;
-% 
-%                 % Compute Homodyned-K parameters
-%                 [hk_scat_clust_param, hk_struc_param, s, omega] = computeHomodynedK(samp.env_sub_vol);
-%                 result{param2idx(params,'HK Scatterer Clustering Param')}(k,i,j) = hk_scat_clust_param;
-%                 result{param2idx(params,'HK Structure Param')}(k,i,j) = hk_struc_param;
-%                 result{param2idx(params,'HK_s')}(k,i,j) = s;
-%                 result{param2idx(params,'HK_omega')}(k,i,j) = omega;
-%                 
-%                 a = 1;
-%                 
-% %                 % Plot the histogram with the pdf fits
-%                     hist_fig = figure(900+10); clf;
-%                     env_hist = histogram(samp.env_sub_vol(:),'NumBins',70,'Normalization','probability');
-%                     [hk_x,hk_y] = plotHomodynedK(hk_scat_clust_param,s,omega,env_hist);
-%                     [nak_x,nak_y] = plotNakagami(nak_fit,env_hist);
-%                     hold on
-%                     plot(hk_x,hk_y,'--r','LineWidth',3);
-%                     hold on
-%                     plot(nak_x,nak_y,'-.b','LineWidth',3);
-%                     %legend('Envelope Histogram','H-k Fit');
-%                     legend('Envelope Histogram','H-k Fit','Nakagami Fit');
-%                     xlabel('Envelope Value (mV)')
-%                     ylabel('Probability');
-%                     set(gca,'FontSize',14);
-%                     
-%                     a = 1;
-%                     
-%                     {'ESD', aeff; 'EAC', ac; 'H-k alpha', hk_scat_clust_param; 
-%                         'H-k k', hk_struc_param; 'Nak alpha', nak_param; 
-%                         'Nak Omega', scale_factor; 'ROI X',roi.pos_x*1000; 
-%                         'ROI Z',roi.pos_z*1000}
+                %% Envelope Statistics
+
+                % Get envelope ROI
+                samp.env_sub_vol = samp.env( samp.roi_idx.z_vec, ...
+                    samp.roi_idx.x_vec, ...
+                    samp.roi_idx.y_vec);
+                result{param2idx(params,'env')}{k,i,j} = samp.env_sub_vol;
+
+                % Compute Nakagami parameters
+                [nak_param,scale_factor,nak_fit] = computeNakagami(samp.env_sub_vol);
+                result{param2idx(params,'Nak Shape Param')}(k,i,j) = nak_param;
+                result{param2idx(params,'Nak Scale Factor')}(k,i,j) = scale_factor;
+                result{param2idx(params,'Nak Fit')}(k,i,j) = nak_fit;
+
+                % Compute Homodyned-K parameters
+                [hk_scat_clust_param, hk_struc_param, s, omega] = computeHomodynedK(samp.env_sub_vol);
+                result{param2idx(params,'HK Scatterer Clustering Param')}(k,i,j) = hk_scat_clust_param;
+                result{param2idx(params,'HK Structure Param')}(k,i,j) = hk_struc_param;
+                result{param2idx(params,'HK_s')}(k,i,j) = s;
+                result{param2idx(params,'HK_omega')}(k,i,j) = omega;
+
+                a = 1;
+
+%                 % Plot the histogram with the pdf fits
+                    hist_fig = figure(900+10); clf;
+                    env_hist = histogram(samp.env_sub_vol(:),'NumBins',70,'Normalization','probability');
+                    [hk_x,hk_y] = plotHomodynedK(hk_scat_clust_param,s,omega,env_hist);
+                    [nak_x,nak_y] = plotNakagami(nak_fit,env_hist);
+                    hold on
+                    plot(hk_x,hk_y,'--r','LineWidth',3);
+                    hold on
+                    %plot(nak_x,nak_y,'-.b','LineWidth',3);
+                    %legend('Envelope Histogram','H-k Fit');
+                    legend('Envelope Histogram','HK Fit','Nakagami Fit');
+                    xlabel('Envelope Value (mV)')
+                    ylabel('Probability');
+                    set(gca,'FontSize',14);
+
+                    a = 1;
+
+                    {'ESD', aeff; 'EAC', ac; 'H-k alpha', hk_scat_clust_param; 
+                        'H-k k', hk_struc_param; 'Nak alpha', nak_param; 
+                        'Nak Omega', scale_factor; 'ROI X',roi.pos_x*1000; 
+                        'ROI Z',roi.pos_z*1000}
                     
             end
         end

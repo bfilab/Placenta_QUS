@@ -4,7 +4,8 @@
 image_dir = "D:\Andrew\Human Placenta Histology";
 %id_list = ["RTG34-2","RTG36-9","RTG37-7","RTG43-2",...
 %     "RTG44-3","RTG46-4","RTG56-3","RTG57-2","RTG58-2"];
-id_list = ["N5_C1"];
+%id_list = ["N5_C2","N5_C3","N6_C3","N7_C2","N7_C3","N8_C3","P1_C3","P1_C4","P1_C6"];
+id_list = dir('*_C*');
 %cond = "Control";
 n_id = length(id_list);
 
@@ -20,7 +21,7 @@ save_suffix = '_villi_final';
 
 for i = 1:n_id
     %Go to folder of id
-    id = id_list(i);
+    id = id_list(i).name;
     id_dir = strcat(image_dir,"\",id);
     cd(id_dir);
     
