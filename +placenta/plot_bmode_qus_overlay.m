@@ -39,8 +39,8 @@ mkdir(copy_dir);
 % in_fid = 'RTG_4_808_2020-05-28-10-49-53_RF_Data.mat';
 %day = 18
 
-in_fid = dir('*RF.mat');
-%in_fid = dir('*_rf_data.mat');
+%in_fid = dir('*RF.mat');
+in_fid = dir('*_rf_data.mat');
 %in_fid = dir('LZ250_15umPhantom_8mmSurf_13mmTx_RF_Data.mat');
 in_fid = in_fid(1).name;
 
@@ -133,15 +133,15 @@ end
 
 %%
 % Find all the QUS processing ROIs whose (z,x) midpoint falls within
-% the node ROI
-num_z = length(all_roi.pos_z);
-num_x = length(all_roi.pos_x);
-
-% List of the indices of the ROIs whose midpoints are within the node
-% ROI
-keep_z_inds = [];
-keep_x_inds = [];
-keep_count = 0;
+% % the node ROI
+% num_z = length(all_roi.pos_z);
+% num_x = length(all_roi.pos_x);
+% 
+% % List of the indices of the ROIs whose midpoints are within the node
+% % ROI
+% keep_z_inds = [];
+% keep_x_inds = [];
+% keep_count = 0;
 
 
 
@@ -262,8 +262,8 @@ for p_count=1:length(qus_params_to_plot)
     this_alpha_map(this_p_map == 0) = 0;
     this_alpha_map(isnan(this_p_map)) = 0;
 
-    this_alpha_map(all_roi.pos_z < 0.014, :) = 0;
-    this_alpha_map(all_roi.pos_z > 0.018, :) = 0;
+    % this_alpha_map(all_roi.pos_z < 0.014, :) = 0;
+    % this_alpha_map(all_roi.pos_z > 0.018, :) = 0;
     
     %if strcmp(qus_params_to_plot{p_count},'Effective Scatterer Size')
     if strcmp(qus_params_to_plot{p_count},'Effective Scatterer Diameter')

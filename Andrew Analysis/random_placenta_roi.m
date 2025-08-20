@@ -4,7 +4,7 @@ clear
 close all
 
 %Options
-NewSeg = true; 
+NewSeg = false; 
 NewROIs = true;
 
 %Define pixel dimensions in microns
@@ -20,11 +20,11 @@ ry = 200/py;
 n_roi = 5;
 
 %Define image data
-image_dir = "D:\Andrew\Human Placenta Histology"
-%image_dir = "D:\Andrew\UMB 2025\Placenta Histology";
+%image_dir = "D:\Andrew\Human Placenta Histology"
+image_dir = "D:\Andrew\UMB 2025\Placenta Histology";
 % id_list = ["RTG34-1","RTG36-4","RTG37-6","RTG43-1","RTG44-2","RTG46-2",...
 %     "RTG56-1","RTG57-1","RTG58-1"];
-id_list = ["P1_C2"];
+id_list = ["RTG44-3"];
 %cond = "Control";
 n_id = length(id_list);
 
@@ -104,7 +104,7 @@ for i = 1:n_id
         figure(3);
         imshow(im);
         hold on;
-        plot(junctional_roi);
+        plot(junctional_roi,'FaceColor','#E6AB24','FaceAlpha',0.5);
         hold off;
         
         %Labyrinth region = Plancenta draw & ~Junctional draw & ~Chorionic draw

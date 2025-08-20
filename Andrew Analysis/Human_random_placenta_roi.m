@@ -22,7 +22,8 @@ n_roi = 5;
 image_dir = "D:\Andrew\Human Placenta Histology";
 % id_list = ["RTG34-1","RTG36-4","RTG37-6","RTG43-1","RTG44-2","RTG46-2",...
 %     "RTG56-1","RTG57-1","RTG58-1"];
-id_list = ["N5_C2","N5_C3","N6_C3","N7_C2","N7_C3","N8_C3","P1_C3","P1_C4","P1_C6"];
+%id_list = ["N5_C2","N5_C3","N6_C3","N7_C2","N7_C3","N8_C3","P1_C3","P1_C4","P1_C6"];
+id_list = ["N7_C1"]
 %cond = "Control";
 n_id = length(id_list);
 
@@ -52,8 +53,8 @@ for i = 1:n_id
     im_H = im_info.Height;
     im_W = im_info.Width;
     read_start = datetime;
-    im = imread(im_dir,"PixelRegion",{[im_H/4 im_H*3/4],[im_W/4 im_W*3/4]});
-    %im = imread(im_dir);
+    %im = imread(im_dir,"PixelRegion",{[im_H/4 im_H*3/4],[im_W/4 im_W*3/4]});
+    im = imread(im_dir);
     read_end = datetime;
     read_time = read_end - read_start
     im_m = size(im,1);

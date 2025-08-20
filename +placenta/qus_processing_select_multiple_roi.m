@@ -151,7 +151,7 @@ roi.end_x = lateral_vec(end)/1000;
 N_fft = 2048;
 % Bandwidth parameters (Hz)
 min_bw = 9e6;
-max_bw = 19e6;
+max_bw = 29e6;
 
 %% 5. Reference and Compensation Parameters
 % This section loads the structs holding the reference acoustical
@@ -410,13 +410,14 @@ while true
                 result{param2idx(params,'SNR')}{k,i,j} = 0; % Don't worry about computing SNR for now
                 
                   %% Power Spectra
-%                     s_max = max(samp.sub_vol.avg_PS_db,[],'all');
-%                     figure;
-%                     plot(samp.f/1e6,samp.sub_vol.avg_PS_db)
-%                     axis([5 30 s_max-20 s_max])
-%                     ylabel('Power (dB)')
-%                     xlabel('Frequency (MHz)')
-%                     title('Sample Power Spectrum')
+                    s_max = max(samp.sub_vol.avg_PS_db,[],'all');
+                    figure;
+                    plot(samp.f/1e6,samp.sub_vol.avg_PS_db)
+                    axis([5 30 s_max-20 s_max])
+                    ylabel('Power (dB)')
+                    xlabel('Frequency (MHz)')
+                    set(gca,'FontSize',14);
+                    %title('Sample Power Spectrum')
     
                 %% Linear Model
 %                 [SS, I0, MF] = compLinFit(samp.f,...
@@ -459,12 +460,13 @@ while true
 
                 gs_fig = figure(860+01); %clf;
                 %plot(sub_f./1e6,sub_est_bsc,'k','LineWidth',2);
-                plot(sub_f./1e6,sub_est_bsc,'LineWidth',2);
+                plot(sub_f./1e6,sub_est_bsc,'Color','#AD6FD6','LineWidth',2);
                 hold on;
                 %plot(sub_f./1e6,gauss_fit,':c','LineWidth',2);
-                plot(sub_f./1e6,gauss_fit,':','LineWidth',2);
+                plot(sub_f./1e6,gauss_fit,':','Color','#009E73','LineWidth',2);
                 xlabel('Frequency (MHz)');
                 ylabel('BSC (dB/(m\bulletsr)');
+                hold off
                 %ylabel('W_{ROI}(f) (dB)');
                 legend('Measured','Gaussian FF','Location','best');
                 set(gca,'FontSize',14)
@@ -508,11 +510,11 @@ while true
 
 %                 % Plot the histogram with the pdf fits
                     hist_fig = figure(900+10); clf;
-                    env_hist = histogram(samp.env_sub_vol(:),'NumBins',70,'Normalization','probability');
+                    env_hist = histogram(samp.env_sub_vol(:),'NumBins',70,'Normalization','probability','FaceColor',[0.8 0.8 0.8]);
                     [hk_x,hk_y] = plotHomodynedK(hk_scat_clust_param,s,omega,env_hist);
                     [nak_x,nak_y] = plotNakagami(nak_fit,env_hist);
                     hold on
-                    plot(hk_x,hk_y,'--r','LineWidth',3);
+                    plot(hk_x,hk_y,'--','Color','#AD6FD6','LineWidth',3);
                     hold on
                     %plot(nak_x,nak_y,'-.b','LineWidth',3);
                     %legend('Envelope Histogram','H-k Fit');
