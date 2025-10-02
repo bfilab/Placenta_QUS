@@ -1,35 +1,39 @@
-%Andrew Markelcol
+%Andrew Markel
 %2/28/2023
 %Run QUS code to process placenta data
  
 clear all
 
 %Runtime variables
-frames = [1];
+frames = [1:105];
 frame = 1;
 Nframes = length(frames);
 ProcessIQ = false;
 Segment = false;
 ProcessQUS = false; 
 Burr = false;
-OverlayQUS = true;
+OverlayQUS = false;
 BinaryESD = false;
 CompileAll = false;
 CompileOne = false;
+Compile3D = true;
 Morphology = false;
 
 
 %Go to folder where IQ data is
-data_dir = 'D:\Andrew\Ex vivo placenta';
+data_dir = 'D:\Andrew\Human Placenta 3D Ultrasound';
 cd(data_dir); 
-placentas = {dir('N8_C3*'),dir('P1_C4*')};
+placentas = {dir('N6_C1_M*')};
 %placentas = {dir('P1*')};
 %placentas = {dir('N6*'),dir('N7*'),dir('N8*')};
 
 %Initialize cell arrays
 date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
-qus_fid = [convertCharsToStrings(['qus_results_',date_str])];
-qus_fid_array = ["qus_results_2025-04-22.mat","qus_results_2025-05-15_001.mat","qus_results_2025-06-10_001.mat"];
+qus_fid = 'qus_results_2025-04-24';
+%qus_fid = [convertCharsToStrings(['qus_results_',date_str])];
+%qus_fid_array = ["qus_results_2025-04-22.mat",...
+%    "qus_results_2025-05-15_001.mat","qus_results_2025-06-10_001.mat",...
+%    "qus_results_2025-08-20_001.mat"];
 
 %Counter for number of id's
 count = 0
@@ -71,11 +75,11 @@ for p = 1:length(placentas)
                 if Burr
                     placenta.qus_processing_Burr(fid,frames,qus_fid);
                 else
-                     try
+                     %try
                          placenta.qus_processing(fid,frames,qus_fid);
-                     catch
-                         continue;
-                     end
+                     %catch
+                     %    continue;
+                     %end
                 end
                 
             end
@@ -91,6 +95,10 @@ for p = 1:length(placentas)
 
             if CompileOne
                 placenta.compile_qus_results(qus_fid_array,fid_cell,id_cell,frame);
+            end
+
+            if Compile3D
+                placenta.compile_qus_results_3D(qus_fid,fid_cell,id_cell,frames);
             end
 
             %Add to cell array index

@@ -28,9 +28,8 @@ fid_cell_array = {'F:\OneDrive - med.cornell.edu\Documents\Photoacoustic_Placent
 % Note: this will overwrite any .csv with the same name!
 % Include the full folder path if it should not be written to the current
 % working directory
-%date_str = datestr(datetime,'yyyy-mm-dd');
-%date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
-date_str = '2025-06-12';
+% date_str = datestr(datetime,'yyyy-mm-dd');
+date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
 csv_save_fid = [date_str,'.csv'];
 % csv_save_fid = '2023-07-25.csv';
 

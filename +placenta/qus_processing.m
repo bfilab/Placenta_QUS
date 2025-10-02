@@ -131,8 +131,10 @@ z_max = max(x_z_values(:, 2)) + 2;
 
 % portion of frame to process, all in [m]
 % set init_z and end_z and init_x and end_x to be the upper/lower bounds of placenta segmentation mask + offset found earlier
-roi.init_z = z_min/1000; % this is the z-axis offset/starting point, will be adjusted based on the sample surface location
-roi.end_z = z_max/1000;
+roi.init_z = max([0.010, z_min/1000]);
+roi.end_z = min([0.020, z_max/1000]);
+% roi.init_z = z_min/1000; % this is the z-axis offset/starting point, will be adjusted based on the sample surface location
+% roi.end_z = z_max/1000;
 roi.init_x = x_min/1000;
 roi.end_x = x_max/1000;
 
