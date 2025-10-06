@@ -38,9 +38,10 @@ csv_save_fid = [date_str,'.csv'];
 % table
 full_res_table = table;
 
-
 for q = qus_frames     
-    qus_fid_q = sprintf(strcat(qus_fid,'_%03d'),q);
+    %qus_fid_q = sprintf(strcat(qus_fid,'_%03d'),q);
+    qus_fid_q = dir(sprintf('*%03d.mat',q)).name;
+
     disp(qus_fid_q);
     this_res_table = placenta.get_qus_results(fid_cell_array,qus_fid_q,q,id_cell_array);
 

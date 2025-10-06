@@ -5,33 +5,35 @@
 clear all
 
 %Runtime variables
-frames = [1:105];
+frames = [1:2];
 frame = 1;
 Nframes = length(frames);
-ProcessIQ = true;
+ProcessIQ = false;
 Segment = false;
-ProcessQUS = true; 
+ProcessQUS = false; 
 Burr = false;
 OverlayQUS = false;
 BinaryESD = false;
 CompileAll = false;
 CompileOne = false;
+Compile3D = true;
 Morphology = false;
 
 
 %Go to folder where IQ data is
 data_dir = 'D:\Andrew\Human Placenta 3D Ultrasound';
 cd(data_dir); 
-placentas = {dir('P2_C5_M*'),dir('P2_C6_M*')};
+placentas = {dir('N7_C1_M*')};
 %placentas = {dir('P1*')};
 %placentas = {dir('N6*'),dir('N7*'),dir('N8*')};
 
 %Initialize cell arrays
 date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
-qus_fid = [convertCharsToStrings(['qus_results_',date_str])];
-qus_fid_array = ["qus_results_2025-04-22.mat",...
-    "qus_results_2025-05-15_001.mat","qus_results_2025-06-10_001.mat",...
-    "qus_results_2025-08-20_001.mat"];
+qus_fid = 'qus_results_2025-08-21';
+%qus_fid = [convertCharsToStrings(['qus_results_',date_str])];
+%qus_fid_array = ["qus_results_2025-04-22.mat",...
+%    "qus_results_2025-05-15_001.mat","qus_results_2025-06-10_001.mat",...
+%    "qus_results_2025-08-20_001.mat"];
 
 %Counter for number of id's
 count = 0
@@ -93,6 +95,14 @@ for p = 1:length(placentas)
 
             if CompileOne
                 placenta.compile_qus_results(qus_fid_array,fid_cell,id_cell,frame);
+            end
+
+            if Compile3D
+                try
+                    placenta.compile_qus_results_3D(qus_fid,fid_cell,id_cell,frames);
+                catch 
+                    continue;
+                end
             end
 
             %Add to cell array index

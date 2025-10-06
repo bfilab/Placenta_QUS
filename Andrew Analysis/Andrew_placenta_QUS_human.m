@@ -10,7 +10,7 @@ frame = 1;
 Nframes = length(frames);
 ProcessIQ = false;
 Segment = false;
-ProcessQUS = false; 
+ProcessQUS = true; 
 Burr = false;
 OverlayQUS = false;
 BinaryESD = false;
@@ -23,13 +23,13 @@ Morphology = false;
 %Go to folder where IQ data is
 data_dir = 'D:\Andrew\Human Placenta 3D Ultrasound';
 cd(data_dir); 
-placentas = {dir('N6_C1_M*')};
+placentas = {dir('P4*M')};
 %placentas = {dir('P1*')};
 %placentas = {dir('N6*'),dir('N7*'),dir('N8*')};
 
 %Initialize cell arrays
 date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
-qus_fid = 'qus_results_2025-04-24';
+qus_fid = 'qus_results_2025-08-21';
 %qus_fid = [convertCharsToStrings(['qus_results_',date_str])];
 %qus_fid_array = ["qus_results_2025-04-22.mat",...
 %    "qus_results_2025-05-15_001.mat","qus_results_2025-06-10_001.mat",...
@@ -98,7 +98,11 @@ for p = 1:length(placentas)
             end
 
             if Compile3D
-                placenta.compile_qus_results_3D(qus_fid,fid_cell,id_cell,frames);
+                try
+                    placenta.compile_qus_results_3D(qus_fid,fid_cell,id_cell,frames);
+                catch 
+                    continue;
+                end
             end
 
             %Add to cell array index
