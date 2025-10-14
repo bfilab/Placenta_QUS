@@ -12,11 +12,11 @@ ProcessIQ = false;
 Segment = false;
 ProcessQUS = false; 
 Burr = false;
-OverlayQUS = false;
+OverlayQUS = true;
 BinaryESD = false;
 CompileAll = false;
 CompileOne = false;
-Compile3D = true;
+Compile3D = false;
 Morphology = false;
 
 
