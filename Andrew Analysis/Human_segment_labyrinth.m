@@ -13,6 +13,7 @@ cd(image_dir)
 %cond_table = readtable('sample_list.csv');
 save_suffix = '_labyrinth.csv';
 date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
+pixel_area = 0.22*0.22; %Square microns
 
 % Preallocate variables for table
 resultsTable = table;
@@ -55,24 +56,49 @@ for d = 1:length(dir_list)
 
             %Load each png
             im = imread(fid);
-            %imshow(im);
-            imG = rgb2gray(im);
+            %figure; imshow(im);
+            imG = im2gray(im);
+           % figure(1);imshow(imG);
+            %im_dilate = imdilate(imG,strel('square',7));
             
             %Segmentation
+            %Define method for detecting blobs in the image
+            hblob = vision.BlobAnalysis(...
+                'MaximumCount',300, ...
+                'MinimumBlobArea',2459, ...
+                'ExcludeBorderBlobs',false);
+            %Threshold the data
             im_thresh = ~imbinarize(imG);
-            %imshow(im_thresh);
-            %imshow(imbinarize(imG));
-    
-            %Quantification
-            A_percent = sum(im_thresh,'all') / numel(imG);
-    
+           % figure(2); imshow(im_thresh);
+            %Fill in holes
+            im_fill = imfill(im_thresh,'holes');
+           % figure(3); imshow(im_fill);
+            %Remove blobs that are too small (blood cells)
+            im_villi = bwareaopen(im_fill,2459);
+           % figure(4); imshow(im_villi);
+            %Calculate the area
+            [areas,centroids,bboxes] = hblob(im_villi);
+
+            %Check centroids
+            hold on
+            plot(centroids(:,1), centroids(:,2), 'r*');
+            hold off
+
+            %Save data
+            roi_str = fid(end-4);
+            roi_num = str2double(roi_str);
+            save_name = strcat(id,'_',roi_str,'_villi.mat');
+            save(save_name,'im_villi','areas','centroids','bboxes');
+
             %Table 
-            Measurement = [Measurement; A_percent];
-            Number = [Number; fid(end-4)];
-            Region = [Region; 'Labyrinth'];
-            ID = [ID; id];
-            Type = [Type; cond];
-            %Cotyledon = [Cotyledon; cot];
+            for a = 1:length(areas)
+                Measurement = [Measurement; areas(a)];
+                Number = [Number; roi_num];
+                Region = [Region; 'Labyrinth'];
+                ID = [ID; id];
+                Type = [Type; cond];
+                %Cotyledon = [Cotyledon; cot];
+            end
         end
         
         %Generate table for the cotyledon and save
