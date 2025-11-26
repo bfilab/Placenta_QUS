@@ -23,7 +23,7 @@ image_dir = "D:\Andrew\Human Placenta Histology";
 % id_list = ["RTG34-1","RTG36-4","RTG37-6","RTG43-1","RTG44-2","RTG46-2",...
 %     "RTG56-1","RTG57-1","RTG58-1"];
 %id_list = ["N5_C2","N5_C3","N6_C3","N7_C2","N7_C3","N8_C3","P1_C3","P1_C4","P1_C6"];
-id_list = ["N9_C3"]
+id_list = ["P3_C2"]
 %cond = "Control";
 n_id = length(id_list);
 

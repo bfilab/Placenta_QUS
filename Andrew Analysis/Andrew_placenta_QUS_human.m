@@ -19,18 +19,20 @@ CompileOne = false;
 Compile3D = false;
 Morphology = false;
 
+%Add path to placenta toolbox
+addpath(genpath('D:\Andrew\Placenta_QUS'));
 
 %Go to folder where IQ data is
 data_dir = 'D:\Andrew\Human Placenta 3D Ultrasound';
 cd(data_dir); 
-placentas = {dir('P4*M')};
-%placentas = {dir('P1*')};
+%placentas = {dir('N*M'),{dir('P3*M'),dir('P4*M')};
+placentas = {dir('N5_C2_M*')};
 %placentas = {dir('N6*'),dir('N7*'),dir('N8*')};
 
 %Initialize cell arrays
 date_str = char(datetime(datetime,'Format','yyyy-MM-dd'));
-qus_fid = 'qus_results_2025-08-21';
-%qus_fid = [convertCharsToStrings(['qus_results_',date_str])];
+%qus_fid = 'qus_results_2025-08-21';
+qus_fid = [convertCharsToStrings(['qus_results_',date_str])];
 %qus_fid_array = ["qus_results_2025-04-22.mat",...
 %    "qus_results_2025-05-15_001.mat","qus_results_2025-06-10_001.mat",...
 %    "qus_results_2025-08-20_001.mat"];
@@ -54,7 +56,7 @@ for p = 1:length(placentas)
             %Count and ID the sample
             count = count + 1
             fid = strcat(id,'_RF.mat');
-            
+
             if ProcessIQ
                 %Compile RF data and save name of .mat file
                 %try
@@ -83,11 +85,26 @@ for p = 1:length(placentas)
                 end
                 
             end
+
+            %Create array of QUS mat files to access data
+            %Find whether there is a file that has results for last frame
+            dir_end = dir(strcat('*',num2str(frames(end)),'.mat'));
+            if isempty(dir_end)
+                continue;
+            else
+                %Create an array with all of the frames' results
+                qus_fid_array = strings(0); 
+                %Use the file name from the last frame
+                qus_name = dir_end(1).name;
+                qus_prefix = qus_name(1:end-7)
+                for f = frames
+                    qus_string = sprintf('%s%03d.mat',qus_prefix,f);
+                    qus_fid_array = [qus_fid_array, qus_string];
+                end
+            end
     
             if OverlayQUS
-                for f = frames
-                    placenta.plot_bmode_qus_overlay(18,qus_fid_array,f);
-                end
+                placenta.plot_bmode_qus_overlay(qus_fid_array);
             end        
         
             fid_cell = {strcat(placenta_dir,"\",fid)};
